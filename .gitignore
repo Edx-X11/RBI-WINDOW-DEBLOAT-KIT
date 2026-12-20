@@ -1,0 +1,9 @@
+# local builds land in dist/ too, but dist/ is committed by CI on main
+*.log
+*.tmp
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+/out/
+/site/_build/

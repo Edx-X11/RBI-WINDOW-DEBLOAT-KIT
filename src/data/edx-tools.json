@@ -1,0 +1,423 @@
+{
+  "version": 1,
+  "owner": "Edx-X11",
+  "presets": [
+    {
+      "id": "full",
+      "name": "Install full EDX/RBI suite",
+      "groups": [
+        "desktop",
+        "cli"
+      ]
+    },
+    {
+      "id": "cli",
+      "name": "Install CLI tools only",
+      "groups": [
+        "cli"
+      ]
+    },
+    {
+      "id": "desktop",
+      "name": "Install desktop apps only",
+      "groups": [
+        "desktop"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "edx-studio",
+      "name": "EDX Studio",
+      "repo": "EDX-Studio",
+      "groups": [
+        "desktop"
+      ],
+      "description": "Java 21 desktop studio for RBIScript, voxel worlds and .rbicrate projects.",
+      "assets": [
+        {
+          "pattern": "EDX-Studio-*-windows-x64.msi",
+          "type": "msi",
+          "variant": "app"
+        },
+        {
+          "pattern": "EDX-Studio-*-windows-x64-portable.zip",
+          "type": "zip",
+          "variant": "app",
+          "exe": "EDX-Studio.exe"
+        },
+        {
+          "pattern": "EDX-Studio-*-all.jar",
+          "type": "jar",
+          "variant": "app",
+          "gui": true,
+          "runtime": "java21"
+        }
+      ]
+    },
+    {
+      "id": "edx-quill",
+      "name": "EDX Quill",
+      "repo": "EDX-Quill",
+      "site": "https://quill.etworks.xyz",
+      "groups": [
+        "desktop"
+      ],
+      "description": "Desktop document editor for Windows, Mac and Linux.",
+      "assets": [
+        {
+          "pattern": "EDX-Quill-*-windows-x64.msi",
+          "type": "msi",
+          "variant": "app"
+        },
+        {
+          "pattern": "EDX-Quill-*-windows-x64-portable.zip",
+          "type": "zip",
+          "variant": "app",
+          "exe": "EDX-Quill.exe"
+        },
+        {
+          "pattern": "edx-quill-*.jar",
+          "type": "jar",
+          "variant": "app",
+          "gui": true,
+          "runtime": "java21"
+        }
+      ]
+    },
+    {
+      "id": "rbi",
+      "name": "RBI Archive (rbi)",
+      "repo": "rbi",
+      "site": "https://rbi.etworks.xyz",
+      "groups": [
+        "cli"
+      ],
+      "description": "One-jar CLI for archives, Minecraft seeds and .rbicrate.",
+      "runtime": "java21",
+      "installer": {
+        "url": "https://raw.githubusercontent.com/Edx-X11/rbi/main/dist/install.ps1",
+        "args": []
+      },
+      "assets": [
+        {
+          "pattern": "rbi.jar",
+          "type": "jar",
+          "variant": "cli",
+          "shim": "rbi",
+          "runtime": "java21"
+        }
+      ]
+    },
+    {
+      "id": "rbicrate",
+      "name": "RBI Crate",
+      "repo": "rbicrate",
+      "site": "https://rbicrate.etworks.xyz",
+      "groups": [
+        "desktop",
+        "cli"
+      ],
+      "description": "Self-verifying SHA-256 .rbicrate archive viewer and packer.",
+      "assets": [
+        {
+          "pattern": "RBI-Crate-*-windows-x64.msi",
+          "type": "msi",
+          "variant": "app"
+        },
+        {
+          "pattern": "RBI-Crate-*-windows-x64-portable.zip",
+          "type": "zip",
+          "variant": "app",
+          "exe": "RBI-Crate.exe"
+        },
+        {
+          "pattern": "rbicrate-app-*.jar",
+          "type": "jar",
+          "variant": "cli",
+          "shim": "rbicrate",
+          "runtime": "java21"
+        }
+      ]
+    },
+    {
+      "id": "rbiscript",
+      "name": "RBIScript (rbis)",
+      "repo": "RBIScript",
+      "site": "https://script.etworks.xyz",
+      "groups": [
+        "cli"
+      ],
+      "description": "E_DX's scripting language and its rbis interpreter.",
+      "runtime": "java21",
+      "installer": {
+        "url": "https://raw.githubusercontent.com/Edx-X11/RBIScript/main/dist/install.ps1",
+        "args": []
+      },
+      "assets": [
+        {
+          "pattern": "rbis.jar",
+          "type": "jar",
+          "variant": "cli",
+          "shim": "rbis",
+          "runtime": "java21"
+        }
+      ]
+    },
+    {
+      "id": "rb-files",
+      "name": "RB-Files",
+      "repo": "RB-Files",
+      "site": "https://files.etworks.xyz",
+      "groups": [
+        "desktop"
+      ],
+      "description": "File manager that checks .rbicrate archives.",
+      "runtime": "vcredist",
+      "assets": [
+        {
+          "pattern": "rb-files-*-windows-x64-setup.exe",
+          "type": "inno",
+          "variant": "app"
+        },
+        {
+          "pattern": "rb-files-*-windows-x64.zip",
+          "type": "zip",
+          "variant": "app",
+          "exe": "rb-files.exe"
+        }
+      ]
+    },
+    {
+      "id": "rb-term",
+      "name": "RB-Term",
+      "repo": "-RB-Term",
+      "site": "https://term.etworks.xyz",
+      "groups": [
+        "desktop"
+      ],
+      "description": "Terminal emulator for Linux, Windows and the RBI Kernel.",
+      "runtime": "vcredist",
+      "assets": [
+        {
+          "pattern": "rb-term-*-windows-x64-setup.exe",
+          "type": "inno",
+          "variant": "app"
+        },
+        {
+          "pattern": "rb-term-*-windows-x64.zip",
+          "type": "zip",
+          "variant": "app",
+          "exe": "rb-term.exe"
+        }
+      ]
+    },
+    {
+      "id": "gromfetch",
+      "name": "Gromfetch",
+      "repo": "Gromfetch",
+      "site": "https://gromfetch.etworks.xyz",
+      "groups": [
+        "cli"
+      ],
+      "description": "Fast system info in C, with a Windows Terminal profile.",
+      "installer": {
+        "url": "https://github.com/Edx-X11/Gromfetch/releases/latest/download/install.ps1",
+        "args": []
+      },
+      "assets": [
+        {
+          "pattern": "gromfetch-windows-x86_64.exe",
+          "type": "exe",
+          "variant": "cli",
+          "shim": "gromfetch"
+        }
+      ]
+    },
+    {
+      "id": "edx-live-weather",
+      "name": "EDX Live Weather",
+      "repo": "E_DX-s-weather-script",
+      "site": "https://weather.etworks.xyz",
+      "groups": [
+        "desktop"
+      ],
+      "description": "Desktop and tray weather companion.",
+      "assets": [
+        {
+          "pattern": "EDX-Live-Weather_*_x64-setup.exe",
+          "type": "nsis",
+          "variant": "app"
+        },
+        {
+          "pattern": "EDX-Live-Weather_*_x64.msi",
+          "type": "msi",
+          "variant": "app"
+        },
+        {
+          "pattern": "EDX-Live-Weather_*_x64_portable.exe",
+          "type": "exe",
+          "variant": "app",
+          "shim": "edx-live-weather"
+        }
+      ]
+    },
+    {
+      "id": "edx-health",
+      "name": "EDX Health",
+      "repo": "EDX-HEALTH",
+      "groups": [
+        "cli"
+      ],
+      "description": "Personal health tracker with a local hub, written in RBIScript.",
+      "runtime": "python3",
+      "runtimes": [
+        "python3",
+        "java21"
+      ],
+      "installer": {
+        "url": "https://raw.githubusercontent.com/Edx-X11/EDX-HEALTH/main/installers/install.ps1",
+        "args": []
+      },
+      "assets": []
+    },
+    {
+      "id": "edx-days",
+      "name": "EDX Days",
+      "repo": "EDX-Days",
+      "site": "https://days.etworks.xyz",
+      "groups": [
+        "desktop",
+        "cli"
+      ],
+      "description": "Reads a date written any way you'd say it and counts the days around it.",
+      "assets": [
+        {
+          "pattern": "EDX-Days-*-windows-x64.msi",
+          "type": "msi",
+          "variant": "app"
+        },
+        {
+          "pattern": "EDX-Days-*-windows-x64-setup.exe",
+          "type": "nsis",
+          "variant": "app"
+        },
+        {
+          "pattern": "EDX-Days-*-windows-x64-portable.zip",
+          "type": "zip",
+          "variant": "app",
+          "exe": "EDX-Days.exe"
+        },
+        {
+          "pattern": "edx_days-*.whl",
+          "type": "wheel",
+          "variant": "cli",
+          "commands": [
+            "days"
+          ],
+          "runtime": "python3"
+        }
+      ]
+    },
+    {
+      "id": "daily-baa",
+      "name": "Daily Baa",
+      "repo": "Daily-Baa",
+      "site": "https://guess.etworks.xyz",
+      "groups": [
+        "desktop",
+        "cli"
+      ],
+      "description": "The daily sheep puzzle: find the sheep hiding in a field of 1 to 100.",
+      "assets": [
+        {
+          "pattern": "Daily-Baa-*-windows-x64.msi",
+          "type": "msi",
+          "variant": "app"
+        },
+        {
+          "pattern": "Daily-Baa-*-windows-x64-setup.exe",
+          "type": "nsis",
+          "variant": "app"
+        },
+        {
+          "pattern": "Daily-Baa-*-windows-x64-portable.zip",
+          "type": "zip",
+          "variant": "app",
+          "exe": "Daily-Baa.exe"
+        },
+        {
+          "pattern": "daily_baa-*.whl",
+          "type": "wheel",
+          "variant": "cli",
+          "commands": [
+            "daily-baa"
+          ],
+          "runtime": "python3"
+        }
+      ]
+    },
+    {
+      "id": "edx-arcade",
+      "name": "EDX Terminal Arcade",
+      "repo": "EDX-Terminal-Arcade",
+      "site": "https://arcade.etworks.xyz",
+      "groups": [
+        "desktop",
+        "cli"
+      ],
+      "description": "Small number games you play by typing.",
+      "assets": [
+        {
+          "pattern": "EDX-Terminal-Arcade-*-windows-x64.msi",
+          "type": "msi",
+          "variant": "app"
+        },
+        {
+          "pattern": "EDX-Terminal-Arcade-*-windows-x64-setup.exe",
+          "type": "nsis",
+          "variant": "app"
+        },
+        {
+          "pattern": "EDX-Terminal-Arcade-*-windows-x64-portable.zip",
+          "type": "zip",
+          "variant": "app",
+          "exe": "EDX-Terminal-Arcade.exe"
+        },
+        {
+          "pattern": "edx_arcade-*.whl",
+          "type": "wheel",
+          "variant": "cli",
+          "commands": [
+            "edx-arcade"
+          ],
+          "runtime": "python3"
+        }
+      ]
+    },
+    {
+      "id": "edx-rose",
+      "name": "E_DX Rose theme pack",
+      "repo": "E_DX-Rose",
+      "site": "https://rose.etworks.xyz",
+      "groups": [
+        "desktop"
+      ],
+      "description": "E_DX Rose and Rose Dawn for Windows Terminal, VS Code / VSCodium and Discord (Vencord, Vesktop, BetterDiscord).",
+      "theme": true,
+      "assets": [
+        {
+          "pattern": "EDX-Rose-*-all-ports.zip",
+          "type": "theme",
+          "variant": "app"
+        },
+        {
+          "pattern": "EDX-Rose-*.vsix",
+          "type": "vsix",
+          "variant": "app",
+          "optional": true
+        }
+      ]
+    }
+  ]
+}

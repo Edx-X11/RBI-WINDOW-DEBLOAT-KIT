@@ -1,0 +1,1571 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "privacy",
+      "tab": "tweaks",
+      "name": "Privacy & telemetry"
+    },
+    {
+      "id": "ai",
+      "tab": "tweaks",
+      "name": "Copilot, Recall & ads"
+    },
+    {
+      "id": "bloat",
+      "tab": "tweaks",
+      "name": "Preinstalled apps"
+    },
+    {
+      "id": "services",
+      "tab": "tweaks",
+      "name": "Background services"
+    },
+    {
+      "id": "ui",
+      "tab": "tweaks",
+      "name": "Explorer & taskbar"
+    },
+    {
+      "id": "gaming",
+      "tab": "gaming",
+      "name": "Gaming performance"
+    },
+    {
+      "id": "input",
+      "tab": "gaming",
+      "name": "Input & display"
+    },
+    {
+      "id": "network",
+      "tab": "gaming",
+      "name": "Network latency"
+    },
+    {
+      "id": "vr",
+      "tab": "gaming",
+      "name": "VR (SteamVR, VRChat)"
+    },
+    {
+      "id": "power",
+      "tab": "gaming",
+      "name": "Power"
+    },
+    {
+      "id": "updates",
+      "tab": "config",
+      "name": "Windows Update policy"
+    }
+  ],
+  "tweaks": [
+    {
+      "id": "telemetry",
+      "category": "privacy",
+      "name": "Turn diagnostic data down to the minimum",
+      "description": "Sets AllowTelemetry to 0 by policy, stops the Connected User Experiences (DiagTrack) and WAP push services, and turns off the compatibility-appraiser and CEIP scheduled tasks. Windows Home and Pro treat 0 as 'Required' (the lowest level they allow); only Enterprise and Education turn it fully off.",
+      "presets": [
+        "standard",
+        "minimal",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "AllowTelemetry",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection",
+          "name": "AllowTelemetry",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "DoNotShowFeedbackNotifications",
+          "type": "DWord",
+          "value": 1
+        }
+      ],
+      "services": [
+        {
+          "name": "DiagTrack",
+          "startup": "Disabled"
+        },
+        {
+          "name": "dmwappushservice",
+          "startup": "Disabled"
+        }
+      ],
+      "tasks": [
+        "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
+        "\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
+        "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
+        "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
+        "\\Microsoft\\Windows\\Autochk\\Proxy",
+        "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+        "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient",
+        "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload"
+      ]
+    },
+    {
+      "id": "activity-history",
+      "category": "privacy",
+      "name": "Turn off Activity History",
+      "description": "Stops Windows recording and uploading the apps, files and sites you open (the old Timeline feed).",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "EnableActivityFeed",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "PublishUserActivities",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "UploadUserActivities",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "advertising-id",
+      "category": "privacy",
+      "name": "Turn off the advertising ID",
+      "description": "Apps can no longer use your per-user advertising ID to show you personalised ads.",
+      "presets": [
+        "standard",
+        "minimal",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+          "name": "Enabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+          "name": "DisabledByGroupPolicy",
+          "type": "DWord",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "tailored-experiences",
+      "category": "privacy",
+      "name": "Turn off Tailored Experiences",
+      "description": "Stops Microsoft using your diagnostic data to show tips, ads and recommendations.",
+      "presets": [
+        "standard",
+        "minimal",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+          "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableTailoredExperiencesWithDiagnosticData",
+          "type": "DWord",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "feedback-prompts",
+      "category": "privacy",
+      "name": "Stop feedback prompts",
+      "description": "Windows stops asking how it's doing ('How likely are you to recommend Windows?').",
+      "presets": [
+        "standard",
+        "minimal",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Siuf\\Rules",
+          "name": "NumberOfSIUFInPeriod",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Siuf\\Rules",
+          "name": "PeriodInNanoSeconds",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "location",
+      "category": "privacy",
+      "name": "Turn off location for all apps",
+      "description": "Denies location access system-wide. Weather, Maps and Find My Device lose your location. Opt-in only.",
+      "presets": [],
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location",
+          "name": "Value",
+          "type": "String",
+          "value": "Deny"
+        }
+      ]
+    },
+    {
+      "id": "typing-insights",
+      "category": "privacy",
+      "name": "Turn off inking & typing personalisation",
+      "description": "Stops Windows collecting what you type and write to build a personal dictionary in the cloud.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitInkCollection",
+          "type": "DWord",
+          "value": 1
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitTextCollection",
+          "type": "DWord",
+          "value": 1
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\InputPersonalization\\TrainedDataStore",
+          "name": "HarvestContacts",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Personalization\\Settings",
+          "name": "AcceptedPrivacyPolicy",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "copilot",
+      "category": "ai",
+      "name": "Turn off Windows Copilot",
+      "description": "Turns off Copilot by policy and hides its taskbar button. Remove the Copilot app itself under Preinstalled apps.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+          "name": "TurnOffWindowsCopilot",
+          "type": "DWord",
+          "value": 1
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+          "name": "TurnOffWindowsCopilot",
+          "type": "DWord",
+          "value": 1
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowCopilotButton",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "recall",
+      "category": "ai",
+      "name": "Turn off Windows Recall",
+      "description": "Stops Recall saving snapshots of your screen (Copilot+ PCs) by policy. Does nothing on PCs without Recall.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableAIDataAnalysis",
+          "type": "DWord",
+          "value": 1
+        },
+        {
+          "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableAIDataAnalysis",
+          "type": "DWord",
+          "value": 1
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "AllowRecallEnablement",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "bing-search",
+      "category": "ai",
+      "name": "Keep Start search on your PC (no Bing)",
+      "description": "Start menu search only searches your PC: no Bing web results or search-box suggestions.",
+      "presets": [
+        "standard",
+        "minimal",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "BingSearchEnabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "CortanaConsent",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "DisableSearchBoxSuggestions",
+          "type": "DWord",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "start-ads",
+      "category": "ai",
+      "name": "Remove Start menu ads & recommendations",
+      "description": "Turns off suggested apps, promoted installs, 'tips, shortcuts and new apps' in Start, and account notifications.",
+      "presets": [
+        "standard",
+        "minimal",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338388Enabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338389Enabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353694Enabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353696Enabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SystemPaneSuggestionsEnabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SilentInstalledAppsEnabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SoftLandingEnabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "PreInstalledAppsEnabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "OemPreInstalledAppsEnabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_IrisRecommendations",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_AccountNotifications",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsConsumerFeatures",
+          "type": "DWord",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "lockscreen-tips",
+      "category": "ai",
+      "name": "Remove lock screen tips & fun facts",
+      "description": "Turns off the tips and fun facts drawn over the lock screen picture.",
+      "presets": [
+        "standard",
+        "minimal",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "RotatingLockScreenOverlayEnabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338387Enabled",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "settings-suggestions",
+      "category": "ai",
+      "name": "Remove suggestions in Settings",
+      "description": "Stops Settings showing suggested content and 'Get even more out of Windows' nags.",
+      "presets": [
+        "standard",
+        "minimal",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+          "name": "ScoobeSystemSettingEnabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-310093Enabled",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "appx-clipchamp",
+      "category": "bloat",
+      "name": "Remove Clipchamp",
+      "description": "Uninstalls Clipchamp (Clipchamp.Clipchamp) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Clipchamp.Clipchamp",
+          "storeId": "9P1J8S7CCWWT"
+        }
+      ]
+    },
+    {
+      "id": "appx-news",
+      "category": "bloat",
+      "name": "Remove Microsoft News",
+      "description": "Uninstalls Microsoft News (Microsoft.BingNews) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.BingNews",
+          "storeId": "9WZDNCRFHVFW"
+        }
+      ]
+    },
+    {
+      "id": "appx-weather",
+      "category": "bloat",
+      "name": "Remove MSN Weather",
+      "description": "Uninstalls MSN Weather (Microsoft.BingWeather) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.BingWeather",
+          "storeId": "9WZDNCRFJ3Q2"
+        }
+      ]
+    },
+    {
+      "id": "appx-finance",
+      "category": "bloat",
+      "name": "Remove MSN Money",
+      "description": "Uninstalls MSN Money (Microsoft.BingFinance) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.BingFinance",
+          "storeId": null
+        }
+      ]
+    },
+    {
+      "id": "appx-sports",
+      "category": "bloat",
+      "name": "Remove MSN Sports",
+      "description": "Uninstalls MSN Sports (Microsoft.BingSports) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.BingSports",
+          "storeId": null
+        }
+      ]
+    },
+    {
+      "id": "appx-solitaire",
+      "category": "bloat",
+      "name": "Remove Solitaire Collection",
+      "description": "Uninstalls Solitaire Collection (Microsoft.MicrosoftSolitaireCollection) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.MicrosoftSolitaireCollection",
+          "storeId": "9WZDNCRFHWD2"
+        }
+      ]
+    },
+    {
+      "id": "appx-teams-personal",
+      "category": "bloat",
+      "name": "Remove Teams (personal / Chat)",
+      "description": "Uninstalls Teams (personal / Chat) (MicrosoftTeams) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "MicrosoftTeams",
+          "storeId": null
+        }
+      ]
+    },
+    {
+      "id": "appx-cortana",
+      "category": "bloat",
+      "name": "Remove Cortana",
+      "description": "Uninstalls Cortana (Microsoft.549981C3F5F10) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.549981C3F5F10",
+          "storeId": null
+        }
+      ]
+    },
+    {
+      "id": "appx-feedback",
+      "category": "bloat",
+      "name": "Remove Feedback Hub",
+      "description": "Uninstalls Feedback Hub (Microsoft.WindowsFeedbackHub) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.WindowsFeedbackHub",
+          "storeId": "9NBLGGH4R32N"
+        }
+      ]
+    },
+    {
+      "id": "appx-gethelp",
+      "category": "bloat",
+      "name": "Remove Get Help",
+      "description": "Uninstalls Get Help (Microsoft.GetHelp) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.GetHelp",
+          "storeId": "9PKDZBMV1H3T"
+        }
+      ]
+    },
+    {
+      "id": "appx-tips",
+      "category": "bloat",
+      "name": "Remove Tips",
+      "description": "Uninstalls Tips (Microsoft.Getstarted) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.Getstarted",
+          "storeId": null
+        }
+      ]
+    },
+    {
+      "id": "appx-officehub",
+      "category": "bloat",
+      "name": "Remove Microsoft 365 (Office) hub",
+      "description": "Uninstalls Microsoft 365 (Office) hub (Microsoft.MicrosoftOfficeHub) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.MicrosoftOfficeHub",
+          "storeId": null
+        }
+      ]
+    },
+    {
+      "id": "appx-todo",
+      "category": "bloat",
+      "name": "Remove Microsoft To Do",
+      "description": "Uninstalls Microsoft To Do (Microsoft.Todos) for every user and stops it coming back for new users.",
+      "presets": [],
+      "appx": [
+        {
+          "name": "Microsoft.Todos",
+          "storeId": "9NBLGGH5R558"
+        }
+      ]
+    },
+    {
+      "id": "appx-maps",
+      "category": "bloat",
+      "name": "Remove Maps",
+      "description": "Uninstalls Maps (Microsoft.WindowsMaps) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.WindowsMaps",
+          "storeId": "9WZDNCRDTBVB"
+        }
+      ]
+    },
+    {
+      "id": "appx-people",
+      "category": "bloat",
+      "name": "Remove People",
+      "description": "Uninstalls People (Microsoft.People) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.People",
+          "storeId": null
+        }
+      ]
+    },
+    {
+      "id": "appx-powerautomate",
+      "category": "bloat",
+      "name": "Remove Power Automate",
+      "description": "Uninstalls Power Automate (Microsoft.PowerAutomateDesktop) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.PowerAutomateDesktop",
+          "storeId": null
+        }
+      ]
+    },
+    {
+      "id": "appx-copilot-app",
+      "category": "bloat",
+      "name": "Remove the Copilot app",
+      "description": "Uninstalls the Copilot app (Microsoft.Copilot) for every user and stops it coming back for new users.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "appx": [
+        {
+          "name": "Microsoft.Copilot",
+          "storeId": "9NHT9RB2F4HD"
+        }
+      ]
+    },
+    {
+      "id": "appx-quickassist",
+      "category": "bloat",
+      "name": "Remove Quick Assist",
+      "description": "Uninstalls Quick Assist (MicrosoftCorporationII.QuickAssist) for every user and stops it coming back for new users.",
+      "presets": [],
+      "appx": [
+        {
+          "name": "MicrosoftCorporationII.QuickAssist",
+          "storeId": "9P7BP5VNWKX5"
+        }
+      ],
+      "warning": "Remote help tool. Keep it if anyone helps you over Quick Assist."
+    },
+    {
+      "id": "appx-onenote",
+      "category": "bloat",
+      "name": "Remove OneNote for Windows 10",
+      "description": "Uninstalls OneNote for Windows 10 (Microsoft.Office.OneNote) for every user and stops it coming back for new users.",
+      "presets": [],
+      "appx": [
+        {
+          "name": "Microsoft.Office.OneNote",
+          "storeId": null
+        }
+      ]
+    },
+    {
+      "id": "appx-stickynotes",
+      "category": "bloat",
+      "name": "Remove Sticky Notes",
+      "description": "Uninstalls Sticky Notes (Microsoft.MicrosoftStickyNotes) for every user and stops it coming back for new users.",
+      "presets": [],
+      "appx": [
+        {
+          "name": "Microsoft.MicrosoftStickyNotes",
+          "storeId": "9NBLGGH4QGHW"
+        }
+      ]
+    },
+    {
+      "id": "appx-phonelink",
+      "category": "bloat",
+      "name": "Remove Phone Link",
+      "description": "Uninstalls Phone Link (Microsoft.YourPhone) for every user and stops it coming back for new users.",
+      "presets": [],
+      "appx": [
+        {
+          "name": "Microsoft.YourPhone",
+          "storeId": "9NMPJ99VJBWV"
+        }
+      ],
+      "warning": "Phone Link connects Android and iPhone to the PC. Keep it if you use it."
+    },
+    {
+      "id": "appx-xbox-identity",
+      "category": "bloat",
+      "name": "Remove Xbox Identity Provider",
+      "description": "Uninstalls Xbox Identity Provider (Microsoft.XboxIdentityProvider) for every user and stops it coming back for new users.",
+      "presets": [],
+      "appx": [
+        {
+          "name": "Microsoft.XboxIdentityProvider",
+          "storeId": "9WZDNCRD1HKW"
+        }
+      ],
+      "warning": "Needed to sign in to the Xbox app, Game Pass and many PC games that use Xbox Live. Not in any preset."
+    },
+    {
+      "id": "appx-xbox-tcui",
+      "category": "bloat",
+      "name": "Remove Xbox TCUI",
+      "description": "Uninstalls Xbox TCUI (Microsoft.Xbox.TCUI) for every user and stops it coming back for new users.",
+      "presets": [],
+      "appx": [
+        {
+          "name": "Microsoft.Xbox.TCUI",
+          "storeId": null
+        }
+      ],
+      "warning": "Xbox Live sign-in and friends UI used by Game Pass and Microsoft Store games. Not in any preset."
+    },
+    {
+      "id": "appx-xbox-gamebar",
+      "category": "bloat",
+      "name": "Remove Xbox Game Bar",
+      "description": "Uninstalls Xbox Game Bar (Microsoft.XboxGamingOverlay) for every user and stops it coming back for new users.",
+      "presets": [],
+      "appx": [
+        {
+          "name": "Microsoft.XboxGamingOverlay",
+          "storeId": "9NZKPSTSNW4P"
+        }
+      ],
+      "warning": "Game Bar records clips and shows overlays; some games and controllers rely on it. Not in any preset."
+    },
+    {
+      "id": "appx-xbox-speech",
+      "category": "bloat",
+      "name": "Remove Xbox speech-to-text overlay",
+      "description": "Uninstalls Xbox speech-to-text overlay (Microsoft.XboxSpeechToTextOverlay) for every user and stops it coming back for new users.",
+      "presets": [],
+      "appx": [
+        {
+          "name": "Microsoft.XboxSpeechToTextOverlay",
+          "storeId": null
+        }
+      ],
+      "warning": "Accessibility overlay for Xbox party chat."
+    },
+    {
+      "id": "onedrive",
+      "category": "bloat",
+      "name": "Uninstall OneDrive",
+      "description": "Uninstalls the OneDrive app and hides OneDrive in Explorer's sidebar. Files already in your OneDrive folder stay where they are; let them finish syncing first.",
+      "presets": [],
+      "handler": "OneDrive",
+      "warning": "Check your OneDrive files have finished syncing before you remove it.",
+      "restartExplorer": true
+    },
+    {
+      "id": "svc-maps",
+      "category": "services",
+      "name": "Maps broker to Manual",
+      "description": "Downloaded-maps manager only starts when an app needs it.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "services": [
+        {
+          "name": "MapsBroker",
+          "startup": "Manual"
+        }
+      ]
+    },
+    {
+      "id": "svc-retaildemo",
+      "category": "services",
+      "name": "Retail demo service off",
+      "description": "Only used by shop display PCs.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "services": [
+        {
+          "name": "RetailDemo",
+          "startup": "Disabled"
+        }
+      ]
+    },
+    {
+      "id": "svc-remoteregistry",
+      "category": "services",
+      "name": "Remote Registry off",
+      "description": "Stops other computers editing this PC's registry over the network.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "services": [
+        {
+          "name": "RemoteRegistry",
+          "startup": "Disabled"
+        }
+      ]
+    },
+    {
+      "id": "svc-fax",
+      "category": "services",
+      "name": "Fax to Manual",
+      "description": "The fax service only starts if you send a fax.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "services": [
+        {
+          "name": "Fax",
+          "startup": "Manual"
+        }
+      ]
+    },
+    {
+      "id": "svc-wersvc",
+      "category": "services",
+      "name": "Error reporting to Manual",
+      "description": "Windows Error Reporting only starts when something crashes.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "services": [
+        {
+          "name": "WerSvc",
+          "startup": "Manual"
+        }
+      ]
+    },
+    {
+      "id": "svc-sysmain",
+      "category": "services",
+      "name": "SysMain (Superfetch) to Manual",
+      "description": "Stops RAM preloading of apps. Useful on low-RAM PCs with an SSD; slower app launches on hard drives.",
+      "presets": [],
+      "services": [
+        {
+          "name": "SysMain",
+          "startup": "Manual"
+        }
+      ]
+    },
+    {
+      "id": "svc-wsearch",
+      "category": "services",
+      "name": "Windows Search indexer to Manual",
+      "description": "Saves disk activity, but Start, Explorer and Outlook search get slower and less complete.",
+      "presets": [],
+      "services": [
+        {
+          "name": "WSearch",
+          "startup": "Manual"
+        }
+      ],
+      "warning": "Search in Start and Explorer gets slower without the indexer."
+    },
+    {
+      "id": "svc-diagsvc",
+      "category": "services",
+      "name": "Diagnostic Policy service to Manual",
+      "description": "Troubleshooters start it when needed. Network and performance diagnostics may take longer to start.",
+      "presets": [],
+      "services": [
+        {
+          "name": "DPS",
+          "startup": "Manual"
+        }
+      ]
+    },
+    {
+      "id": "file-extensions",
+      "category": "ui",
+      "name": "Show file extensions",
+      "description": "Explorer shows .exe, .ps1, .zip and so on: safer, since a 'photo.jpg.exe' can't hide.",
+      "presets": [
+        "standard",
+        "minimal",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "HideFileExt",
+          "type": "DWord",
+          "value": 0
+        }
+      ],
+      "restartExplorer": true
+    },
+    {
+      "id": "hidden-files",
+      "category": "ui",
+      "name": "Show hidden files",
+      "description": "Explorer shows hidden files and folders such as AppData.",
+      "presets": [],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Hidden",
+          "type": "DWord",
+          "value": 1
+        }
+      ],
+      "restartExplorer": true
+    },
+    {
+      "id": "classic-context-menu",
+      "category": "ui",
+      "name": "Classic right-click menu (Windows 11)",
+      "description": "Brings back the full Windows 10 right-click menu without 'Show more options'.",
+      "presets": [],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+          "name": "(Default)",
+          "type": "String",
+          "value": ""
+        }
+      ],
+      "restartExplorer": true,
+      "os": "11"
+    },
+    {
+      "id": "taskbar-left",
+      "category": "ui",
+      "name": "Taskbar icons on the left (Windows 11)",
+      "description": "Moves the Start button and taskbar icons to the left, like Windows 10.",
+      "presets": [],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarAl",
+          "type": "DWord",
+          "value": 0
+        }
+      ],
+      "os": "11"
+    },
+    {
+      "id": "hide-taskview",
+      "category": "ui",
+      "name": "Hide the Task View button",
+      "description": "Removes the Task View button from the taskbar. Win+Tab still works.",
+      "presets": [],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowTaskViewButton",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "hide-widgets",
+      "category": "ui",
+      "name": "Turn off Widgets & news",
+      "description": "Removes the Widgets board and its weather/news button by policy.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+          "name": "AllowNewsAndInterests",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds",
+          "name": "EnableFeeds",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "hide-chat",
+      "category": "ui",
+      "name": "Hide the Chat (Teams) button",
+      "description": "Removes the Chat button that Windows 11 22H2/23H2 put on the taskbar.",
+      "presets": [
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarMn",
+          "type": "DWord",
+          "value": 0
+        }
+      ],
+      "os": "11"
+    },
+    {
+      "id": "dark-mode",
+      "category": "ui",
+      "name": "Dark mode for Windows and apps",
+      "description": "Switches both the system (taskbar, Start) and apps to dark mode.",
+      "presets": [],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "AppsUseLightTheme",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "SystemUsesLightTheme",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "end-task",
+      "category": "ui",
+      "name": "End Task in the taskbar menu (Windows 11)",
+      "description": "Right-click an app on the taskbar to end it without opening Task Manager.",
+      "presets": [
+        "standard",
+        "minimal",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+          "name": "TaskbarEndTask",
+          "type": "DWord",
+          "value": 1
+        }
+      ],
+      "os": "11"
+    },
+    {
+      "id": "explorer-thispc",
+      "category": "ui",
+      "name": "Open Explorer at This PC",
+      "description": "File Explorer opens on This PC (your drives) instead of Home.",
+      "presets": [],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "LaunchTo",
+          "type": "DWord",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sticky-keys",
+      "category": "ui",
+      "name": "No Sticky Keys pop-up on Shift x5",
+      "description": "Pressing Shift five times in a game no longer opens the Sticky Keys prompt.",
+      "presets": [
+        "minimal",
+        "standard",
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Control Panel\\Accessibility\\StickyKeys",
+          "name": "Flags",
+          "type": "String",
+          "value": "506"
+        }
+      ]
+    },
+    {
+      "id": "search-icon",
+      "category": "ui",
+      "name": "Search as an icon on the taskbar",
+      "description": "Shrinks the big search box on the taskbar to a magnifier icon.",
+      "presets": [],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "SearchboxTaskbarMode",
+          "type": "DWord",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "game-mode",
+      "category": "gaming",
+      "name": "Game Mode on",
+      "description": "Windows gives the game you're playing priority and holds back Windows Update installs and notifications.",
+      "presets": [
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\GameBar",
+          "name": "AutoGameModeEnabled",
+          "type": "DWord",
+          "value": 1
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\GameBar",
+          "name": "AllowAutoGameMode",
+          "type": "DWord",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "hags",
+      "category": "gaming",
+      "name": "Hardware-accelerated GPU scheduling",
+      "description": "Lets the GPU manage its own memory scheduling (HwSchMode = 2). Needs a supported GPU (NVIDIA GTX 10-series and newer, AMD RX 5000 and newer) and a restart.",
+      "presets": [
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+          "name": "HwSchMode",
+          "type": "DWord",
+          "value": 2
+        }
+      ],
+      "reboot": true
+    },
+    {
+      "id": "game-dvr",
+      "category": "gaming",
+      "name": "Background recording (Game DVR) off",
+      "description": "Stops Xbox Game Bar recording gameplay in the background, which costs a few percent of GPU time.",
+      "presets": [
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\System\\GameConfigStore",
+          "name": "GameDVR_Enabled",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+          "name": "AllowGameDVR",
+          "type": "DWord",
+          "value": 0
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+          "name": "AppCaptureEnabled",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "fso-off",
+      "category": "gaming",
+      "name": "Fullscreen optimisations off",
+      "description": "Makes exclusive-fullscreen games use true exclusive fullscreen. Can lower input lag in older DirectX 9-11 games; on Windows 11 it can disable windowed-game optimisations, so test it per game.",
+      "presets": [],
+      "registry": [
+        {
+          "path": "HKCU:\\System\\GameConfigStore",
+          "name": "GameDVR_FSEBehaviorMode",
+          "type": "DWord",
+          "value": 2
+        },
+        {
+          "path": "HKCU:\\System\\GameConfigStore",
+          "name": "GameDVR_HonorUserFSEBehaviorMode",
+          "type": "DWord",
+          "value": 1
+        },
+        {
+          "path": "HKCU:\\System\\GameConfigStore",
+          "name": "GameDVR_FSEBehavior",
+          "type": "DWord",
+          "value": 2
+        },
+        {
+          "path": "HKCU:\\System\\GameConfigStore",
+          "name": "GameDVR_DXGIHonorFSEWindowsCompatible",
+          "type": "DWord",
+          "value": 1
+        },
+        {
+          "path": "HKCU:\\System\\GameConfigStore",
+          "name": "GameDVR_EFSEFeatureFlags",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "mm-games",
+      "category": "gaming",
+      "name": "Multimedia scheduler favours games",
+      "description": "Raises the GPU and CPU priority Windows' multimedia scheduler gives to games, and stops it reserving CPU for background media.",
+      "presets": [
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+          "name": "SystemResponsiveness",
+          "type": "DWord",
+          "value": 10
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "name": "GPU Priority",
+          "type": "DWord",
+          "value": 8
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "name": "Priority",
+          "type": "DWord",
+          "value": 6
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "name": "Scheduling Category",
+          "type": "String",
+          "value": "High"
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "name": "SFIO Priority",
+          "type": "String",
+          "value": "High"
+        }
+      ]
+    },
+    {
+      "id": "mouse-accel",
+      "category": "input",
+      "name": "Mouse acceleration off",
+      "description": "Turns off 'Enhance pointer precision' so the pointer moves the same distance however fast you move the mouse. Takes effect after you sign out.",
+      "presets": [
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKCU:\\Control Panel\\Mouse",
+          "name": "MouseSpeed",
+          "type": "String",
+          "value": "0"
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Mouse",
+          "name": "MouseThreshold1",
+          "type": "String",
+          "value": "0"
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Mouse",
+          "name": "MouseThreshold2",
+          "type": "String",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "id": "network-throttling",
+      "category": "network",
+      "name": "No network throttling while media plays",
+      "description": "Stops Windows limiting non-media network traffic while audio or video plays (NetworkThrottlingIndex = off).",
+      "presets": [
+        "gaming",
+        "vr"
+      ],
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+          "name": "NetworkThrottlingIndex",
+          "type": "DWord",
+          "value": 4294967295
+        }
+      ]
+    },
+    {
+      "id": "nagle",
+      "category": "network",
+      "name": "Nagle's algorithm off on active network adapters",
+      "description": "Sends small TCP packets straight away (TcpAckFrequency = 1, TCPNoDelay = 1) on every adapter with an IP address. Helps TCP-based games and voice; VRChat and most shooters use UDP, so expect small gains there.",
+      "presets": [],
+      "handler": "Nagle"
+    },
+    {
+      "id": "usb-suspend",
+      "category": "vr",
+      "name": "USB selective suspend off",
+      "description": "Stops Windows powering down idle USB ports in the active power plan. Fixes VR headsets, base stations' dongles and controllers dropping out (HTC VIVE, Index, Quest Link).",
+      "presets": [
+        "vr"
+      ],
+      "handler": "UsbSuspend"
+    },
+    {
+      "id": "vr-bt-power",
+      "category": "vr",
+      "name": "Keep Bluetooth and HID services automatic",
+      "description": "Makes sure Bluetooth Support and Human Interface Device services start automatically, which VR controllers and trackers need.",
+      "presets": [
+        "vr"
+      ],
+      "services": [
+        {
+          "name": "bthserv",
+          "startup": "Automatic"
+        },
+        {
+          "name": "hidserv",
+          "startup": "Automatic"
+        }
+      ]
+    },
+    {
+      "id": "ultimate-power",
+      "category": "power",
+      "name": "Ultimate Performance power plan",
+      "description": "Unlocks Microsoft's hidden Ultimate Performance plan and switches to it: no CPU parking or idle down-clocking. Uses more power; on a laptop, plug in.",
+      "presets": [
+        "gaming",
+        "vr"
+      ],
+      "handler": "UltimatePower"
+    },
+    {
+      "id": "hibernation-off",
+      "category": "power",
+      "name": "Hibernation off",
+      "description": "Runs powercfg -h off: deletes hiberfil.sys to free disk space (often several GB). Also turns off Fast Startup.",
+      "presets": [],
+      "handler": "Hibernation"
+    },
+    {
+      "id": "updates-security",
+      "category": "updates",
+      "name": "Security updates only",
+      "description": "Defers feature updates for 365 days and quality updates for 4 days, so you get security fixes without new feature versions. Works on Pro, Education and Enterprise; Windows Home ignores these policies.",
+      "presets": [],
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DeferFeatureUpdates",
+          "type": "DWord",
+          "value": 1
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DeferFeatureUpdatesPeriodInDays",
+          "type": "DWord",
+          "value": 365
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DeferQualityUpdates",
+          "type": "DWord",
+          "value": 1
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DeferQualityUpdatesPeriodInDays",
+          "type": "DWord",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "updates-nodrivers",
+      "category": "updates",
+      "name": "No driver updates through Windows Update",
+      "description": "Windows Update stops replacing your GPU and other drivers. Install drivers from NVIDIA, AMD or your PC maker instead.",
+      "presets": [],
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "ExcludeWUDriversInQualityUpdate",
+          "type": "DWord",
+          "value": 1
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching",
+          "name": "SearchOrderConfig",
+          "type": "DWord",
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+name: Build & Bundle RBI Window Debloat Kit
+
+# On every push and pull request: check src/, lint, build dist/rbi-debloat.ps1 and test it on Windows
+# (parse, UI self-test, dry runs of every preset and installer, and a real apply/undo round trip on the runner).
+# On main, the bundle is committed to dist/ (so the irm | iex command always gets the newest build) and,
+# when VERSION has no release yet, a GitHub release is published with the bundle and its SHA-256.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'build.ps1'
+      - 'run.ps1'
+      - 'launch.bat'
+      - 'VERSION'
+      - 'CHANGELOG.md'
+      - '.github/workflows/build.yml'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    runs-on: windows-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CI: 'true'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check src (syntax, ASCII, JSON, duplicate functions)
+        shell: pwsh
+        run: ./build.ps1 -Check
+
+      - name: Lint with PSScriptAnalyzer (errors fail the build)
+        shell: pwsh
+        run: |
+          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { Install-Module PSScriptAnalyzer -Force -Scope CurrentUser }
+          $all = Invoke-ScriptAnalyzer -Path src, build.ps1, run.ps1, tests -Recurse -Severity Error, Warning -ExcludeRule PSAvoidUsingWriteHost, PSUseShouldProcessForStateChangingFunctions, PSUseSingularNouns, PSAvoidUsingPositionalParameters, PSUseApprovedVerbs, PSAvoidGlobalVars, PSUseBOMForUnicodeEncodedFile, PSAvoidUsingInvokeExpression, PSUseDeclaredVarsMoreThanAssignments, PSReviewUnusedParameter, PSAvoidUsingEmptyCatchBlock, PSUseOutputTypeCorrectly
+          $all | Format-Table -AutoSize RuleName, Severity, ScriptName, Line, Message | Out-String -Width 220 | Write-Host
+          $errors = @($all | Where-Object Severity -eq 'Error')
+          if ($errors.Count) { Write-Error "$($errors.Count) PSScriptAnalyzer error(s)"; exit 1 }
+
+      - name: Run PowerShell bundler
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Validate syntax & generate SHA-256
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("dist/rbi-debloat.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          $hash = (Get-FileHash "dist/rbi-debloat.ps1" -Algorithm SHA256).Hash.ToLower()
+          "$hash  rbi-debloat.ps1" | Out-File -FilePath "dist/rbi-debloat.ps1.sha256" -Encoding ascii
+
+      - name: Smoke test (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Run([string[]]$a) {
+            Write-Host "`n>>> rbi-debloat.ps1 $($a -join ' ')" -ForegroundColor Magenta
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File dist\rbi-debloat.ps1 @a
+            if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE for: $($a -join ' ')" }
+          }
+          Run @('--version')
+          Run @('--help')
+          Run @('--list')
+          Run @('--selftest')
+          foreach ($p in 'minimal', 'standard', 'gaming', 'vr') { Run @('--cli', '--dry-run', '--preset', $p) }
+          Run @('--cli', '--dry-run', '--undo-all')
+          Run @('--cli', '--dry-run', '--update-policy', 'security', '--no-driver-updates', '--repair', 'temp,dns', '--feature', 'directplay')
+          Run @('--cli', '--dry-run', '--export-config', "$env:RUNNER_TEMP\profile.json", '--preset', 'gaming', '--install-foss')
+          Run @('--cli', '--dry-run', '--import-config', "$env:RUNNER_TEMP\profile.json")
+
+      - name: Resolve every EDX tool against its real GitHub release (dry run)
+        shell: powershell
+        run: |
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File dist\rbi-debloat.ps1 --cli --dry-run --install-edx-all
+          if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }
+          $log = Get-ChildItem "$env:LOCALAPPDATA\RBI-Debloat-Kit\logs" | Sort-Object LastWriteTime | Select-Object -Last 1
+          Write-Host "`nRelease files matched:" -ForegroundColor Magenta
+          Select-String -Path $log.FullName -Pattern 'Release .* : |no Windows build|Using .*own installer' | ForEach-Object { $_.Line }
+
+      - name: Real apply and undo round trip (throwaway runner)
+        shell: powershell
+        run: .\tests\roundtrip.ps1
+
+      - name: Screenshots of the real window (both themes)
+        shell: powershell
+        run: |
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File dist\rbi-debloat.ps1 --screenshot docs
+          if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: docs/screenshot-*.png
+
+      - name: Commit updated dist bundle
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/rbi-debloat.ps1 dist/rbi-debloat.ps1.sha256 docs/screenshot-rose.png docs/screenshot-dawn.png
+          if git diff --staged --quiet; then echo "dist/ and screenshots already up to date"; exit 0; fi
+          git commit -m "chore(build): bundle dist/rbi-debloat.ps1 and screenshots [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          exit 1
+
+      - name: Publish a release for a new VERSION
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(tr -d ' \r\n' < VERSION)"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v is already released"; exit 0; fi
+          mkdir -p release
+          cp dist/rbi-debloat.ps1 run.ps1 launch.bat release/
+          (cd release && sha256sum rbi-debloat.ps1 run.ps1 launch.bat > SHA256SUMS)
+          notes="$(python3 - "$v" <<'PY'
+          import re, sys
+          v = sys.argv[1]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"^## \[?" + re.escape(v) + r"\b.*?$(.*?)(?=^## |\Z)", text, re.S | re.M)
+          print((m.group(1).strip() if m else "Version " + v + ".") + "\n\n**Run it** (PowerShell as administrator):\n\n```powershell\nirm https://github.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT/releases/download/v" + v + "/rbi-debloat.ps1 | iex\n```\n\nCheck the download against `SHA256SUMS` if you save it first.")
+          PY
+          )"
+          gh release create "v$v" release/* --title "RBI Window Debloat Kit v$v" --notes "$notes" --target "$GITHUB_SHA"
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wiki and site lists match src/data
+        run: python3 tools/gen-docs.py --check

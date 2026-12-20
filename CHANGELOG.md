@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.0.0
+
+First release.
+
+- One command (`irm ... | iex`) opens a six-tab WPF window in E_DX Rose, with Rose Dawn for light mode: EDX & RBI Suite, Apps, Gaming & FOSS, Debloat & Tweaks, Gaming & VR Optimize, Config & Repairs, and System Info.
+- 73 tweaks across privacy, Copilot/Recall/ads, preinstalled apps, services, Explorer and taskbar, gaming, input, network, VR, power and Windows Update, with Minimal, Standard, Gaming and Gaming & VR presets.
+- A restore point, a `state.json` backup of every original value and `.reg` exports before anything changes; Undo selected and Undo all put everything back. Windows Update, audio, network, security, Bluetooth and VR services are protected.
+- Installs all 14 Edx-X11 tools from their latest GitHub releases (or their own installer scripts), checking SHA-256, adding commands to the PATH and installing Java 21, Python 3.12 or the Visual C++ runtime only when needed. The E_DX Rose pack adds Windows Terminal, VS Code / VSCodium and Discord themes.
+- 76 winget apps in seven categories with Gaming & VR starter, FOSS essentials and Creator & dev presets, a FOSS only switch, 11 Scoop tools, winget bootstrap and Scoop install.
+- Windows features (WSL 2, Hyper-V, Sandbox, .NET 3.5, DirectPlay), Windows Update policy, and SFC, DISM, network, Windows Update, Store and temp-file repairs.
+- Live search across every tab, JSON profile import/export, dry run, stop, and a live log drawer; jobs run in the background so the window never freezes.
+- Headless mode with `--cli`, `--preset`, `--install-edx-all`, `--install-foss`, `--import-config`, `--export-config`, `--dry-run` and more.

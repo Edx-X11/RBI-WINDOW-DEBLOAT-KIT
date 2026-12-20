@@ -1,0 +1,43 @@
+name: Pages
+
+# Builds the website from site/ and src/data (the lists of tweaks, apps and tools), then deploys it to GitHub Pages.
+# Pages must be set to "GitHub Actions" once: Settings > Pages > Build and deployment > Source.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'src/data/**'
+      - 'tools/gen-docs.py'
+      - 'VERSION'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the site
+        run: python3 tools/gen-docs.py --site _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

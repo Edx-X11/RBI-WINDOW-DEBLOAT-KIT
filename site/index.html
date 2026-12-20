@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RBI Window Debloat Kit</title>
+<meta name="description" content="One PowerShell command to debloat Windows 10 and 11, tune it for gaming and VR, and install the EDX and RBI tools, winget apps and Scoop tools. Every tweak can be undone.">
+<link rel="icon" href="edx-logo.png">
+<style>
+@font-face { font-family: "Gelasio"; src: url("fonts/Gelasio.woff") format("woff"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("fonts/SourceSans3.woff") format("woff"); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: "Anonymous Pro"; src: url("fonts/AnonymousPro.woff") format("woff"); font-weight: 400; font-display: swap; }
+:root {
+  --bg: #160c12; --bg-deep: #0f080c; --panel: #24131b; --raised: #331a26; --border: #4a2735;
+  --fog: #9e8c99; --dim: #b9a0a7; --ink: #f1dfe3; --bright: #fff4f6;
+  --rose: #e7a3ad; --blush: #f3c1c9; --deep: #c46b78; --green: #8fd6a5; --amber: #f0a359; --lilac: #b9a0f0;
+  --serif: "Gelasio", Georgia, serif; --sans: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "Anonymous Pro", "Cascadia Mono", Consolas, monospace; --gutter: clamp(1.1rem, 4vw, 3rem);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fbf4f5; --bg-deep: #f5e9ec; --panel: #ffffff; --raised: #f3e3e7; --border: #e3cdd3;
+    --fog: #8a7480; --dim: #6f5a64; --ink: #2a1a22; --bright: #160c12;
+    --rose: #a8505f; --blush: #c46b78; --deep: #a8505f; --green: #2f7d4a; --amber: #a5601c; --lilac: #6a4fb3;
+    color-scheme: light;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); font: 400 1.075rem/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+body { margin: 0; }
+main, header .in, footer .in { width: min(1180px, 100%); margin: 0 auto; padding: 0 var(--gutter); }
+a { color: var(--rose); text-underline-offset: 3px; }
+a:hover { color: var(--blush); }
+:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--serif); color: var(--bright); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.4rem, 5.4vw, 3.8rem); margin: 0 0 1rem; max-width: 18ch; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 4rem 0 1.2rem; }
+h3 { font-size: 1.1rem; margin: 0 0 .5rem; }
+code { font: .95em/1.4 var(--mono); background: var(--raised); color: var(--bright); padding: .1em .35em; border-radius: 5px; }
+header { border-bottom: 1px solid var(--border); background: var(--bg-deep); }
+header .in { display: flex; align-items: center; gap: 1rem; padding-top: .8rem; padding-bottom: .8rem; }
+header img { width: 34px; height: 34px; border-radius: 9px; }
+header b { font-family: var(--serif); color: var(--bright); font-size: 1.1rem; }
+header nav { margin-left: auto; display: flex; gap: 1.3rem; font-size: .98rem; }
+header nav a { color: var(--dim); text-decoration: none; }
+header nav a:hover { color: var(--rose); }
+.hero { padding: clamp(3rem, 8vw, 6rem) 0 2rem; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 3rem; align-items: center; }
+.lede { color: var(--dim); font-size: 1.2rem; max-width: 52ch; margin: 0 0 2rem; }
+.eyebrow { color: var(--rose); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .82rem; margin: 0 0 1rem; }
+.cmd { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1rem 1rem 1.2rem; display: flex; gap: 1rem; align-items: center; }
+.cmd code { background: none; padding: 0; font-size: .98rem; overflow-x: auto; white-space: nowrap; flex: 1; }
+.cmd button { font: 600 .9rem var(--sans); background: var(--deep); color: #fff4f6; border: 0; border-radius: 9px; padding: .55rem 1rem; cursor: pointer; }
+.cmd button:hover { filter: brightness(1.08); }
+.hint { color: var(--fog); font-size: .92rem; margin: .7rem 0 0; }
+.window { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px -40px rgba(0,0,0,.6); }
+.window .bar { background: var(--bg-deep); padding: .7rem 1rem; display: flex; gap: .5rem; align-items: center; border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--dim); }
+.window .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); display: inline-block; }
+.window .tabs { display: flex; gap: .2rem; padding: .6rem .8rem 0; font-size: .78rem; color: var(--fog); flex-wrap: wrap; }
+.window .tabs span { padding: .35rem .6rem; border-radius: 7px 7px 0 0; }
+.window .tabs span.on { background: var(--raised); color: var(--bright); box-shadow: inset 0 -2px var(--rose); }
+.window .body { padding: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.window .card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .8rem; font-size: .82rem; }
+.window .card b { color: var(--rose); display: block; margin-bottom: .35rem; font-weight: 600; }
+.window .row { display: flex; gap: .5rem; align-items: center; margin: .25rem 0; color: var(--ink); }
+.window .box { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--border); flex: none; }
+.window .box.on { background: var(--deep); border-color: var(--deep); }
+.window .log { grid-column: 1 / -1; font: .75rem/1.5 var(--mono); color: var(--fog); background: var(--bg-deep); border-radius: 8px; padding: .6rem .8rem; }
+.window .log em { color: var(--green); font-style: normal; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1rem 0 0; }
+.stat { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem 1.2rem; }
+.stat b { font: 600 2rem/1 var(--serif); color: var(--bright); display: block; }
+.stat span { color: var(--dim); font-size: .95rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.feat { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.3rem 1.4rem; }
+.feat p { color: var(--dim); margin: 0; font-size: 1rem; }
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .8rem; }
+.tool { display: block; text-decoration: none; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: .9rem 1rem; }
+.tool:hover { border-color: var(--rose); }
+.tool b { color: var(--bright); display: block; }
+.tool span { color: var(--dim); font-size: .93rem; }
+.cats { columns: 3 300px; column-gap: 1rem; }
+.cat { break-inside: avoid; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; margin: 0 0 1rem; }
+.cat h3 { color: var(--rose); font-family: var(--sans); font-size: 1rem; }
+.cat ul { margin: 0; padding-left: 1.1rem; color: var(--ink); font-size: .95rem; }
+.cat li { margin: .15rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .98rem; }
+th, td { text-align: left; padding: .55rem .8rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--rose); font-weight: 600; }
+td code { white-space: nowrap; }
+footer { margin-top: 5rem; border-top: 1px solid var(--border); background: var(--bg-deep); color: var(--fog); font-size: .95rem; }
+footer .in { padding-top: 1.6rem; padding-bottom: 2rem; display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: space-between; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } .grid3 { grid-template-columns: 1fr; } header nav { display: none; } }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <img src="edx-logo.png" alt="">
+  <b>RBI Window Debloat Kit</b>
+  <nav>
+    <a href="#what">What it does</a><a href="#suite">EDX &amp; RBI suite</a><a href="#tweaks">Tweaks</a><a href="#cli">Command line</a>
+    <a href="https://github.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT">GitHub</a>
+  </nav>
+</div></header>
+
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Windows 10 &amp; 11 &middot; v{{VERSION}}</p>
+      <h1>Debloat Windows, tune it for games and VR, install everything.</h1>
+      <p class="lede">One PowerShell command opens a window with privacy and debloat tweaks, gaming and VR fixes, Windows repairs, and installers for the EDX &amp; RBI tools, {{APPS}} winget apps and Scoop tools. Every tweak is backed up first and can be undone.</p>
+      <div class="cmd">
+        <code id="cmd">irm https://raw.githubusercontent.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT/main/dist/rbi-debloat.ps1 | iex</code>
+        <button type="button" id="copy">Copy</button>
+      </div>
+      <p class="hint">Paste into PowerShell or Terminal. It asks for administrator rights itself. Or download <code>launch.bat</code> from the <a href="https://github.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT/releases/latest">latest release</a>.</p>
+    </div>
+    <div class="window" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i>&nbsp; RBI Window Debloat Kit</div>
+      <div class="tabs"><span>EDX &amp; RBI Suite</span><span>Apps</span><span class="on">Debloat &amp; Tweaks</span><span>Gaming &amp; VR</span><span>Repairs</span><span>System Info</span></div>
+      <div class="body">
+        <div class="card"><b>Privacy &amp; telemetry</b>
+          <div class="row"><span class="box on"></span>Diagnostic data to minimum</div>
+          <div class="row"><span class="box on"></span>Advertising ID off</div>
+          <div class="row"><span class="box"></span>Location off for all apps</div></div>
+        <div class="card"><b>Gaming performance</b>
+          <div class="row"><span class="box on"></span>Hardware GPU scheduling</div>
+          <div class="row"><span class="box on"></span>Game DVR off</div>
+          <div class="row"><span class="box on"></span>USB selective suspend off</div></div>
+        <div class="log">&gt;&gt;&gt; Creating a System Restore point... <em>OK</em><br>&gt;&gt;&gt; Applied: 31, skipped: 2, failed: 0. <em>OK</em></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><b>{{TWEAKS}}</b><span>tweaks, each with undo</span></div>
+    <div class="stat"><b>{{APPS}}</b><span>winget apps ({{FOSS}} open source)</span></div>
+    <div class="stat"><b>{{TOOLS}}</b><span>EDX &amp; RBI tools</span></div>
+    <div class="stat"><b>6</b><span>tabs, in E_DX Rose or Rose Dawn</span></div>
+  </div>
+
+  <h2 id="what">What it does</h2>
+  <div class="grid3">
+    <div class="feat"><h3>Safe by default</h3><p>A System Restore point first, then every registry value, service start type and scheduled task is saved to <code>state.json</code> and exported as <code>.reg</code> files. Undo puts them back exactly.</p></div>
+    <div class="feat"><h3>Gaming &amp; VR</h3><p>Ultimate Performance, GPU scheduling, Game Mode, mouse acceleration off, no background recording, and USB selective suspend off so VR headsets and dongles stop dropping out.</p></div>
+    <div class="feat"><h3>Debloat &amp; privacy</h3><p>Telemetry down to the minimum, Copilot and Recall off, no Bing in Start, no Start menu ads, and a tick list of preinstalled apps to remove, with clear warnings on Xbox and Store parts.</p></div>
+    <div class="feat"><h3>Apps &amp; FOSS</h3><p>Steam, VRChat Creator Companion, Unity Hub, VRCX, LibreWolf, OBS, Blender and more, installed silently with winget. A FOSS-only switch shows just open-source apps.</p></div>
+    <div class="feat"><h3>Repairs</h3><p>SFC, DISM, network and Winsock reset, Windows Update reset and Store repair, plus WSL 2, Hyper-V, Sandbox, .NET 3.5 and DirectPlay switches.</p></div>
+    <div class="feat"><h3>Profiles</h3><p>Export your selection as JSON and apply it on another PC, from the window or headless with <code>--import-config</code>.</p></div>
+  </div>
+
+  <h2 id="suite">The EDX &amp; RBI suite</h2>
+  <p>Installed from each project's latest GitHub release, checked against its SHA-256, with commands added to your PATH. Java 21, Python and the Visual C++ runtime are installed only when a tool needs them.</p>
+  <div class="tools">
+{{TOOL_CARDS}}
+  </div>
+
+  <h2 id="tweaks">Every tweak</h2>
+  <p>Hover a tweak to see what it changes. The <a href="https://github.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT/wiki/Tweaks">wiki</a> lists the presets each one is in.</p>
+  <div class="cats">
+{{TWEAK_LISTS}}
+  </div>
+
+  <h2 id="cli">Command line</h2>
+  <p>Pass flags through a script block to run without the window:</p>
+  <div class="cmd"><code>&amp; ([scriptblock]::Create((irm https://raw.githubusercontent.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT/main/dist/rbi-debloat.ps1))) --cli --preset gaming</code></div>
+  <table style="margin-top:1.2rem">
+    <tr><th>Flag</th><th>What it does</th></tr>
+    <tr><td><code>--preset standard|minimal|gaming|vr</code></td><td>Apply a tweak preset</td></tr>
+    <tr><td><code>--undo-all</code></td><td>Undo every tweak the kit applied</td></tr>
+    <tr><td><code>--install-edx-all</code></td><td>Install the full EDX &amp; RBI suite (<code>--install-edx-cli</code>, <code>--install-edx-desktop</code> for half)</td></tr>
+    <tr><td><code>--install-foss</code></td><td>Install the FOSS essentials apps</td></tr>
+    <tr><td><code>--export-config / --import-config PATH</code></td><td>Save or apply a JSON profile</td></tr>
+    <tr><td><code>--dry-run</code></td><td>Log what would change without changing anything</td></tr>
+  </table>
+  <p>All flags: <code>--help</code>, or the <a href="https://github.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT/wiki/Command-Line">wiki</a>.</p>
+</main>
+
+<footer><div class="in">
+  <span>RBI Window Debloat Kit v{{VERSION}} &middot; MIT licence &middot; made by <a href="https://maddie.etworks.xyz/">Maddie/Matta (E_DX)</a> for RBIndustries</span>
+  <span><a href="https://github.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT">Source</a> &middot; <a href="https://github.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT/wiki">Wiki</a> &middot; <a href="https://github.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT/releases">Releases</a></span>
+</div></footer>
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  var b = this;
+  navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(function () {
+    b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,782 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "gaming",
+      "name": "Gaming & VR"
+    },
+    {
+      "id": "browsers",
+      "name": "Browsers & privacy"
+    },
+    {
+      "id": "media",
+      "name": "Media, graphics & audio"
+    },
+    {
+      "id": "utils",
+      "name": "Utilities & archives"
+    },
+    {
+      "id": "dev",
+      "name": "Development & terminals"
+    },
+    {
+      "id": "office",
+      "name": "Office & chat"
+    },
+    {
+      "id": "runtimes",
+      "name": "Runtimes"
+    }
+  ],
+  "presets": [
+    {
+      "id": "gaming-vr",
+      "name": "Gaming & VR starter"
+    },
+    {
+      "id": "foss-essentials",
+      "name": "FOSS essentials"
+    },
+    {
+      "id": "creator-dev",
+      "name": "Creator & dev"
+    }
+  ],
+  "apps": [
+    {
+      "id": "Valve.Steam",
+      "name": "Steam",
+      "category": "gaming",
+      "foss": false,
+      "description": "Valve's store and launcher; SteamVR installs from inside it.",
+      "presets": [
+        "gaming-vr"
+      ]
+    },
+    {
+      "id": "EpicGames.EpicGamesLauncher",
+      "name": "Epic Games Launcher",
+      "category": "gaming",
+      "foss": false,
+      "description": "Epic's store and launcher.",
+      "presets": []
+    },
+    {
+      "id": "GOG.Galaxy",
+      "name": "GOG Galaxy",
+      "category": "gaming",
+      "foss": false,
+      "description": "GOG's DRM-free store and launcher.",
+      "presets": []
+    },
+    {
+      "id": "Playnite.Playnite",
+      "name": "Playnite",
+      "category": "gaming",
+      "foss": true,
+      "description": "One open-source library for every launcher.",
+      "presets": [
+        "gaming-vr"
+      ]
+    },
+    {
+      "id": "HeroicGamesLauncher.HeroicGamesLauncher",
+      "name": "Heroic Games Launcher",
+      "category": "gaming",
+      "foss": true,
+      "description": "Open-source launcher for Epic, GOG and Amazon games.",
+      "presets": []
+    },
+    {
+      "id": "PrismLauncher.PrismLauncher",
+      "name": "Prism Launcher",
+      "category": "gaming",
+      "foss": true,
+      "description": "Open-source Minecraft launcher with instances and mod loaders.",
+      "presets": [
+        "gaming-vr"
+      ]
+    },
+    {
+      "id": "Modrinth.ModrinthApp",
+      "name": "Modrinth App",
+      "category": "gaming",
+      "foss": true,
+      "description": "Open-source Minecraft mod and modpack manager.",
+      "presets": []
+    },
+    {
+      "id": "Unity.UnityHub",
+      "name": "Unity Hub",
+      "category": "gaming",
+      "foss": false,
+      "description": "Installs the Unity editor VRChat worlds and avatars are built in.",
+      "presets": [
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "VRChat.CreatorCompanion",
+      "name": "VRChat Creator Companion",
+      "category": "gaming",
+      "foss": false,
+      "description": "VRChat's project and SDK manager (VCC).",
+      "presets": [
+        "gaming-vr",
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "VRCX.VRCX",
+      "name": "VRCX",
+      "category": "gaming",
+      "foss": true,
+      "description": "Open-source VRChat friends, worlds and history companion.",
+      "presets": [
+        "gaming-vr"
+      ]
+    },
+    {
+      "id": "Discord.Discord",
+      "name": "Discord",
+      "category": "gaming",
+      "foss": false,
+      "description": "Voice and text chat.",
+      "presets": [
+        "gaming-vr"
+      ]
+    },
+    {
+      "id": "Vencord.Vesktop",
+      "name": "Vesktop",
+      "category": "gaming",
+      "foss": true,
+      "description": "Open-source Discord client with Vencord built in; better screen-share audio.",
+      "presets": [
+        "foss-essentials"
+      ]
+    },
+    {
+      "id": "Parsec.Parsec",
+      "name": "Parsec",
+      "category": "gaming",
+      "foss": false,
+      "description": "Low-latency remote desktop and game streaming.",
+      "presets": []
+    },
+    {
+      "id": "MoonlightGameStreamingProject.Moonlight",
+      "name": "Moonlight",
+      "category": "gaming",
+      "foss": true,
+      "description": "Open-source game-streaming client.",
+      "presets": []
+    },
+    {
+      "id": "LizardByte.Sunshine",
+      "name": "Sunshine",
+      "category": "gaming",
+      "foss": true,
+      "description": "Open-source game-streaming host for Moonlight.",
+      "presets": []
+    },
+    {
+      "id": "Libretro.RetroArch",
+      "name": "RetroArch",
+      "category": "gaming",
+      "foss": true,
+      "description": "Open-source frontend for emulators.",
+      "presets": []
+    },
+    {
+      "id": "Guru3D.Afterburner",
+      "name": "MSI Afterburner",
+      "category": "gaming",
+      "foss": false,
+      "description": "GPU monitoring, fan curves and the RivaTuner overlay.",
+      "presets": [
+        "gaming-vr"
+      ]
+    },
+    {
+      "id": "LibreWolf.LibreWolf",
+      "name": "LibreWolf",
+      "category": "browsers",
+      "foss": true,
+      "description": "Privacy-hardened, open-source Firefox build.",
+      "presets": [
+        "foss-essentials"
+      ]
+    },
+    {
+      "id": "Mozilla.Firefox",
+      "name": "Firefox",
+      "category": "browsers",
+      "foss": true,
+      "description": "Mozilla's open-source browser.",
+      "presets": [
+        "foss-essentials"
+      ]
+    },
+    {
+      "id": "Brave.Brave",
+      "name": "Brave",
+      "category": "browsers",
+      "foss": true,
+      "description": "Chromium browser with built-in ad and tracker blocking.",
+      "presets": []
+    },
+    {
+      "id": "Zen-Team.Zen-Browser",
+      "name": "Zen Browser",
+      "category": "browsers",
+      "foss": true,
+      "description": "Open-source Firefox-based browser with vertical tabs.",
+      "presets": []
+    },
+    {
+      "id": "MullvadVPN.MullvadVPN",
+      "name": "Mullvad VPN",
+      "category": "browsers",
+      "foss": true,
+      "description": "Open-source VPN client; no account email needed.",
+      "presets": []
+    },
+    {
+      "id": "Proton.ProtonVPN",
+      "name": "Proton VPN",
+      "category": "browsers",
+      "foss": true,
+      "description": "Open-source VPN client with a free tier.",
+      "presets": []
+    },
+    {
+      "id": "Bitwarden.Bitwarden",
+      "name": "Bitwarden",
+      "category": "browsers",
+      "foss": true,
+      "description": "Open-source password manager that syncs.",
+      "presets": [
+        "foss-essentials"
+      ]
+    },
+    {
+      "id": "KeePassXCTeam.KeePassXC",
+      "name": "KeePassXC",
+      "category": "browsers",
+      "foss": true,
+      "description": "Open-source offline password manager.",
+      "presets": []
+    },
+    {
+      "id": "VideoLAN.VLC",
+      "name": "VLC",
+      "category": "media",
+      "foss": true,
+      "description": "Plays almost any video or audio file.",
+      "presets": [
+        "foss-essentials"
+      ]
+    },
+    {
+      "id": "mpv.net",
+      "name": "mpv.net",
+      "category": "media",
+      "foss": true,
+      "description": "Minimal, fast open-source video player built on mpv.",
+      "presets": []
+    },
+    {
+      "id": "OBSProject.OBSStudio",
+      "name": "OBS Studio",
+      "category": "media",
+      "foss": true,
+      "description": "Open-source recording and streaming.",
+      "presets": [
+        "gaming-vr",
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "GIMP.GIMP",
+      "name": "GIMP",
+      "category": "media",
+      "foss": true,
+      "description": "Open-source image editor.",
+      "presets": [
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "KDE.Krita",
+      "name": "Krita",
+      "category": "media",
+      "foss": true,
+      "description": "Open-source painting and texture app.",
+      "presets": [
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "BlenderFoundation.Blender",
+      "name": "Blender",
+      "category": "media",
+      "foss": true,
+      "description": "Open-source 3D modelling, animation and rendering.",
+      "presets": [
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "Inkscape.Inkscape",
+      "name": "Inkscape",
+      "category": "media",
+      "foss": true,
+      "description": "Open-source vector graphics editor.",
+      "presets": []
+    },
+    {
+      "id": "KDE.Kdenlive",
+      "name": "Kdenlive",
+      "category": "media",
+      "foss": true,
+      "description": "Open-source video editor.",
+      "presets": []
+    },
+    {
+      "id": "Audacity.Audacity",
+      "name": "Audacity",
+      "category": "media",
+      "foss": true,
+      "description": "Open-source audio editor.",
+      "presets": [
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "TenacityTeam.Tenacity",
+      "name": "Tenacity",
+      "category": "media",
+      "foss": true,
+      "description": "Community fork of Audacity without telemetry.",
+      "presets": []
+    },
+    {
+      "id": "HandBrake.HandBrake",
+      "name": "HandBrake",
+      "category": "media",
+      "foss": true,
+      "description": "Open-source video converter.",
+      "presets": []
+    },
+    {
+      "id": "ShareX.ShareX",
+      "name": "ShareX",
+      "category": "media",
+      "foss": true,
+      "description": "Open-source screenshots, GIFs and screen recording.",
+      "presets": [
+        "foss-essentials",
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "Flameshot.Flameshot",
+      "name": "Flameshot",
+      "category": "media",
+      "foss": true,
+      "description": "Open-source screenshot tool with quick annotations.",
+      "presets": []
+    },
+    {
+      "id": "7zip.7zip",
+      "name": "7-Zip",
+      "category": "utils",
+      "foss": true,
+      "description": "Open-source archiver for 7z, zip, rar and more.",
+      "presets": [
+        "foss-essentials",
+        "gaming-vr",
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "Giorgiotani.Peazip",
+      "name": "PeaZip",
+      "category": "utils",
+      "foss": true,
+      "description": "Open-source archiver with a friendlier interface.",
+      "presets": []
+    },
+    {
+      "id": "voidtools.Everything",
+      "name": "Everything",
+      "category": "utils",
+      "foss": false,
+      "description": "Finds any file by name instantly.",
+      "presets": [
+        "foss-essentials"
+      ]
+    },
+    {
+      "id": "Microsoft.PowerToys",
+      "name": "PowerToys",
+      "category": "utils",
+      "foss": true,
+      "description": "Microsoft's open-source power-user tools: FancyZones, Run, colour picker.",
+      "presets": [
+        "foss-essentials",
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "BleachBit.BleachBit",
+      "name": "BleachBit",
+      "category": "utils",
+      "foss": true,
+      "description": "Open-source disk cleaner.",
+      "presets": []
+    },
+    {
+      "id": "LocalSend.LocalSend",
+      "name": "LocalSend",
+      "category": "utils",
+      "foss": true,
+      "description": "Open-source AirDrop alternative over your own Wi-Fi.",
+      "presets": [
+        "foss-essentials"
+      ]
+    },
+    {
+      "id": "Rufus.Rufus",
+      "name": "Rufus",
+      "category": "utils",
+      "foss": true,
+      "description": "Open-source bootable USB maker.",
+      "presets": []
+    },
+    {
+      "id": "Ventoy.Ventoy",
+      "name": "Ventoy",
+      "category": "utils",
+      "foss": true,
+      "description": "Open-source multi-ISO bootable USB.",
+      "presets": []
+    },
+    {
+      "id": "SumatraPDF.SumatraPDF",
+      "name": "SumatraPDF",
+      "category": "utils",
+      "foss": true,
+      "description": "Small, fast open-source PDF and ebook reader.",
+      "presets": [
+        "foss-essentials"
+      ]
+    },
+    {
+      "id": "CrystalDewWorld.CrystalDiskInfo",
+      "name": "CrystalDiskInfo",
+      "category": "utils",
+      "foss": true,
+      "description": "Open-source drive health (SMART) viewer.",
+      "presets": []
+    },
+    {
+      "id": "WinDirStat.WinDirStat",
+      "name": "WinDirStat",
+      "category": "utils",
+      "foss": true,
+      "description": "Open-source disk usage map.",
+      "presets": []
+    },
+    {
+      "id": "Microsoft.Sysinternals.Autoruns",
+      "name": "Autoruns",
+      "category": "utils",
+      "foss": false,
+      "description": "Sysinternals: everything that starts with Windows.",
+      "presets": []
+    },
+    {
+      "id": "Microsoft.Sysinternals.ProcessExplorer",
+      "name": "Process Explorer",
+      "category": "utils",
+      "foss": false,
+      "description": "Sysinternals: a far deeper Task Manager.",
+      "presets": []
+    },
+    {
+      "id": "AutoHotkey.AutoHotkey",
+      "name": "AutoHotkey",
+      "category": "utils",
+      "foss": true,
+      "description": "Open-source hotkey and automation scripting.",
+      "presets": []
+    },
+    {
+      "id": "qBittorrent.qBittorrent",
+      "name": "qBittorrent",
+      "category": "utils",
+      "foss": true,
+      "description": "Open-source, ad-free torrent client.",
+      "presets": []
+    },
+    {
+      "id": "Git.Git",
+      "name": "Git",
+      "category": "dev",
+      "foss": true,
+      "description": "Version control.",
+      "presets": [
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "GitHub.cli",
+      "name": "GitHub CLI",
+      "category": "dev",
+      "foss": true,
+      "description": "gh: GitHub from the terminal.",
+      "presets": [
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "Microsoft.WindowsTerminal",
+      "name": "Windows Terminal",
+      "category": "dev",
+      "foss": true,
+      "description": "Microsoft's open-source tabbed terminal.",
+      "presets": [
+        "foss-essentials",
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "Microsoft.PowerShell",
+      "name": "PowerShell 7",
+      "category": "dev",
+      "foss": true,
+      "description": "The current, open-source PowerShell.",
+      "presets": [
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "VSCodium.VSCodium",
+      "name": "VSCodium",
+      "category": "dev",
+      "foss": true,
+      "description": "VS Code built from source without Microsoft telemetry.",
+      "presets": [
+        "foss-essentials"
+      ]
+    },
+    {
+      "id": "Microsoft.VisualStudioCode",
+      "name": "Visual Studio Code",
+      "category": "dev",
+      "foss": false,
+      "description": "Microsoft's build of VS Code, with the Marketplace.",
+      "presets": [
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "Neovim.Neovim",
+      "name": "Neovim",
+      "category": "dev",
+      "foss": true,
+      "description": "Open-source modal text editor.",
+      "presets": []
+    },
+    {
+      "id": "Notepad++.Notepad++",
+      "name": "Notepad++",
+      "category": "dev",
+      "foss": true,
+      "description": "Open-source tabbed text editor.",
+      "presets": []
+    },
+    {
+      "id": "WinMerge.WinMerge",
+      "name": "WinMerge",
+      "category": "dev",
+      "foss": true,
+      "description": "Open-source file and folder compare.",
+      "presets": []
+    },
+    {
+      "id": "EclipseAdoptium.Temurin.21.JDK",
+      "name": "Temurin 21 JDK",
+      "category": "dev",
+      "foss": true,
+      "description": "Open-source Java 21; runs and builds the RBI and EDX Java tools.",
+      "presets": [
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "Python.Python.3.12",
+      "name": "Python 3.12",
+      "category": "dev",
+      "foss": true,
+      "description": "Python, for scripts and the EDX Python tools.",
+      "presets": [
+        "creator-dev"
+      ]
+    },
+    {
+      "id": "OpenJS.NodeJS.LTS",
+      "name": "Node.js LTS",
+      "category": "dev",
+      "foss": true,
+      "description": "JavaScript runtime and npm.",
+      "presets": []
+    },
+    {
+      "id": "Rustlang.Rustup",
+      "name": "Rustup",
+      "category": "dev",
+      "foss": true,
+      "description": "Installs and updates the Rust toolchain.",
+      "presets": []
+    },
+    {
+      "id": "Kitware.CMake",
+      "name": "CMake",
+      "category": "dev",
+      "foss": true,
+      "description": "Open-source build system for C and C++.",
+      "presets": []
+    },
+    {
+      "id": "Microsoft.DotNet.SDK.8",
+      "name": ".NET 8 SDK",
+      "category": "dev",
+      "foss": true,
+      "description": "Builds C# and .NET apps.",
+      "presets": []
+    },
+    {
+      "id": "Docker.DockerDesktop",
+      "name": "Docker Desktop",
+      "category": "dev",
+      "foss": false,
+      "description": "Containers; free for personal use.",
+      "presets": []
+    },
+    {
+      "id": "RedHat.Podman-Desktop",
+      "name": "Podman Desktop",
+      "category": "dev",
+      "foss": true,
+      "description": "Open-source, daemonless container desktop.",
+      "presets": []
+    },
+    {
+      "id": "TheDocumentFoundation.LibreOffice",
+      "name": "LibreOffice",
+      "category": "office",
+      "foss": true,
+      "description": "Open-source office suite.",
+      "presets": [
+        "foss-essentials"
+      ]
+    },
+    {
+      "id": "Mozilla.Thunderbird",
+      "name": "Thunderbird",
+      "category": "office",
+      "foss": true,
+      "description": "Open-source email and calendar.",
+      "presets": []
+    },
+    {
+      "id": "Microsoft.VCRedist.2015+.x64",
+      "name": "Visual C++ 2015-2022 (x64)",
+      "category": "runtimes",
+      "foss": false,
+      "description": "C/C++ runtime most games and RB-Files / RB-Term need.",
+      "presets": [
+        "gaming-vr"
+      ]
+    },
+    {
+      "id": "Microsoft.DirectX",
+      "name": "DirectX End-User Runtime",
+      "category": "runtimes",
+      "foss": false,
+      "description": "Older DirectX 9-11 pieces some games still ask for.",
+      "presets": [
+        "gaming-vr"
+      ]
+    },
+    {
+      "id": "Microsoft.DotNet.DesktopRuntime.8",
+      "name": ".NET 8 Desktop Runtime",
+      "category": "runtimes",
+      "foss": true,
+      "description": "Runs .NET 8 desktop apps (many mod tools).",
+      "presets": [
+        "gaming-vr"
+      ]
+    },
+    {
+      "id": "EclipseAdoptium.Temurin.21.JRE",
+      "name": "Temurin 21 JRE",
+      "category": "runtimes",
+      "foss": true,
+      "description": "Java 21 runtime for .jar apps.",
+      "presets": []
+    }
+  ],
+  "scoop": [
+    {
+      "name": "ripgrep",
+      "description": "rg: very fast text search"
+    },
+    {
+      "name": "fd",
+      "description": "fast, friendly find"
+    },
+    {
+      "name": "fzf",
+      "description": "fuzzy finder for the terminal"
+    },
+    {
+      "name": "bat",
+      "description": "cat with syntax highlighting"
+    },
+    {
+      "name": "jq",
+      "description": "JSON processor"
+    },
+    {
+      "name": "yt-dlp",
+      "description": "video downloader"
+    },
+    {
+      "name": "ffmpeg",
+      "description": "convert any audio or video"
+    },
+    {
+      "name": "fastfetch",
+      "description": "system info in the terminal"
+    },
+    {
+      "name": "starship",
+      "description": "fast, themeable shell prompt"
+    },
+    {
+      "name": "zoxide",
+      "description": "smarter cd"
+    },
+    {
+      "name": "gsudo",
+      "description": "sudo for Windows"
+    }
+  ]
+}
