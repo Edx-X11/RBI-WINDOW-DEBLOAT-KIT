@@ -305,8 +305,10 @@ function Set-RbiTheme {
     param($Window, [ValidateSet('rose', 'dawn')][string]$Name)
     $p = Get-RbiThemePalette $Name
     foreach ($k in $p.Keys) {
-        $c = [System.Windows.Media.ColorConverter]::ConvertFromString($p[$k])
-        $Window.Resources[$k] = New-Object System.Windows.Media.SolidColorBrush($c)
+        $brush = ([System.Windows.Media.BrushConverter]::new()).ConvertFromString($p[$k])
+        $brush.Freeze()
+        if ($Window.Resources.Contains($k)) { $Window.Resources.Remove($k) }
+        $Window.Resources.Add($k, $brush.PSObject.BaseObject)
     }
 }
 
