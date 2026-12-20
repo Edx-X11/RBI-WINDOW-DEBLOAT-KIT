@@ -36,7 +36,7 @@ function Initialize-RbiContext {
 }
 
 function Write-RbiLog {
-    param([Parameter(Position = 0)][AllowEmptyString()][string]$Message, [ValidateSet('Info', 'Ok', 'Warn', 'Error', 'Step', 'Dim')][string]$Level = 'Info')
+    param([Parameter(Position = 0)][AllowEmptyString()][string]$Message, [Parameter(Position = 1)][ValidateSet('Info', 'Ok', 'Warn', 'Error', 'Step', 'Dim')][string]$Level = 'Info')
     $ctx = $global:RbiCtx
     $stamp = Get-Date -Format 'HH:mm:ss'
     $tag = switch ($Level) { 'Ok' { ' OK ' } 'Warn' { 'WARN' } 'Error' { 'FAIL' } 'Step' { '>>> ' } 'Dim' { '    ' } default { '    ' } }
