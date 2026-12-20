@@ -46,7 +46,7 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { Install-Module PSScriptAnalyzer -Force -Scope CurrentUser }
-          $all = Invoke-ScriptAnalyzer -Path src, build.ps1, run.ps1, tests -Recurse -Severity Error, Warning -ExcludeRule PSAvoidUsingWriteHost, PSUseShouldProcessForStateChangingFunctions, PSUseSingularNouns, PSAvoidUsingPositionalParameters, PSUseApprovedVerbs, PSAvoidGlobalVars, PSUseBOMForUnicodeEncodedFile, PSAvoidUsingInvokeExpression, PSUseDeclaredVarsMoreThanAssignments, PSReviewUnusedParameter, PSAvoidUsingEmptyCatchBlock, PSUseOutputTypeCorrectly
+          $all = @('src', 'build.ps1', 'run.ps1', 'tests') | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Recurse -Severity Error, Warning -ExcludeRule PSAvoidUsingWriteHost, PSUseShouldProcessForStateChangingFunctions, PSUseSingularNouns, PSAvoidUsingPositionalParameters, PSUseApprovedVerbs, PSAvoidGlobalVars, PSUseBOMForUnicodeEncodedFile, PSAvoidUsingInvokeExpression, PSUseDeclaredVarsMoreThanAssignments, PSReviewUnusedParameter, PSAvoidUsingEmptyCatchBlock, PSUseOutputTypeCorrectly }
           $all | Format-Table -AutoSize RuleName, Severity, ScriptName, Line, Message | Out-String -Width 220 | Write-Host
           $errors = @($all | Where-Object Severity -eq 'Error')
           if ($errors.Count) { Write-Error "$($errors.Count) PSScriptAnalyzer error(s)"; exit 1 }
