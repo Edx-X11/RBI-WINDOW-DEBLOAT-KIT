@@ -72,8 +72,8 @@ function Get-RbiServiceStart {
 }
 
 function Set-RbiServiceStart {
-    param([string]$Name, [string]$Startup)
-    if ((Get-RbiProtectedServices) -contains $Name -and $Startup -in @('Disabled', 'Manual')) {
+    param([string]$Name, [string]$Startup, [switch]$Restore)
+    if (-not $Restore -and (Get-RbiProtectedServices) -contains $Name -and $Startup -in @('Disabled', 'Manual')) {
         Write-RbiLog "$Name is on the protected list (Windows Update, audio, network, Bluetooth or VR); left alone." Warn
         return
     }
@@ -312,7 +312,7 @@ function Invoke-RbiTweak {
             }
             if ($r.exists) { Set-RbiRegistryValue $r.path $r.name $r.value $r.type } else { Remove-RbiRegistryValue $r.path $r.name }
         }
-        foreach ($s in @($b.services)) { if ($s -and $s.start) { Set-RbiServiceStart $s.name $s.start } }
+        foreach ($s in @($b.services)) { if ($s -and $s.start) { Set-RbiServiceStart $s.name $s.start -Restore } }
         foreach ($k in @($b.tasks)) { if ($k -and $k.state -and $k.state -ne 'Disabled') { Set-RbiTaskEnabled $k.task $true } }
         foreach ($a in @($b.appx)) { if ($a -and $a.removed) { Restore-RbiAppx $a.name $a.storeId } }
         if ($handler) { [void](Invoke-RbiHandler $handler 'Undo' $b.handler) }
