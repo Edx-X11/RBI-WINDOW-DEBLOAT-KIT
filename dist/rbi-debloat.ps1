@@ -1,5 +1,5 @@
 # =====================================================================================================
-#  RBI Window Debloat Kit 1.1.0  (built from 813587c)
+#  RBI Window Debloat Kit 1.1.0  (built from 115268b)
 #  Windows 10/11 debloat, privacy and gaming/VR tweaks with full undo, and installers for the
 #  EDX & RBI tools, winget apps and Scoop tools. Themed in E_DX Rose.
 #
@@ -5015,6 +5015,8 @@ $($t.Config)
                     ToolTip="Show what would change, in the log, without changing anything."/>
           <Button x:Name="CancelBtn" DockPanel.Dock="Right" Content="Stop" Style="{StaticResource DangerButton}" Margin="12,0,0,0" IsEnabled="False"
                   ToolTip="Stop after the current item."/>
+          <Button x:Name="CopyLogBtn" DockPanel.Dock="Right" Content="Copy log" Margin="12,0,0,0"
+                  ToolTip="Copy this run's log to the clipboard, for an issue report."/>
           <Button x:Name="OpenFolderBtn" DockPanel.Dock="Right" Content="Logs &amp; backups" Margin="12,0,0,0"
                   ToolTip="%LOCALAPPDATA%\RBI-Debloat-Kit"/>
           <ProgressBar x:Name="Progress" DockPanel.Dock="Right" Width="220" Margin="12,0,0,0" VerticalAlignment="Center" Maximum="100"/>
@@ -5559,6 +5561,10 @@ function New-RbiMainWindow {
     if ($global:RbiCtx.DryRun) { $ui.DryRunBox.IsChecked = $true; $ui.DryPill.Visibility = 'Visible' }
     $ui.CancelBtn.Add_Click({ $global:RbiCtx.Cancel = $true; $global:RbiUi.StatusText.Text = 'Stopping after the current item...' })
     $ui.OpenFolderBtn.Add_Click({ Start-Process explorer.exe $global:RbiCtx.Root })
+    $ui.CopyLogBtn.Add_Click({
+            $t = $global:RbiUi.LogBox.Text
+            if ($t) { [System.Windows.Clipboard]::SetText($t); $global:RbiUi.StatusText.Text = 'Log copied to the clipboard.' }
+        })
 
     $ui.UpdatePill.Add_MouseLeftButtonUp({ Start-Process 'https://github.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT/releases/latest' })
     # Ctrl+F jumps to search, Esc clears it
@@ -5593,7 +5599,7 @@ function Show-RbiMainWindow {
 function Test-RbiUi {
     # --selftest: builds the whole window without showing it and checks every part exists.
     $ui = New-RbiMainWindow
-    $need = 'Tabs', 'SearchBox', 'LogBox', 'Progress', 'ThemeToggle', 'EdxPanel', 'AppsPanel', 'TweaksPanel', 'GamingPanel', 'ConfigPanel', 'InfoGrid', 'DrawerToggle', 'DryRunBox', 'CancelBtn'
+    $need = 'Tabs', 'SearchBox', 'LogBox', 'Progress', 'ThemeToggle', 'EdxPanel', 'AppsPanel', 'TweaksPanel', 'GamingPanel', 'ConfigPanel', 'InfoGrid', 'DrawerToggle', 'DryRunBox', 'CancelBtn', 'CopyLogBtn', 'UpdatePill'
     $missing = @($need | Where-Object { -not $ui[$_] })
     if ($missing.Count) { throw "UI is missing: $($missing -join ', ')" }
     $counts = @{}
