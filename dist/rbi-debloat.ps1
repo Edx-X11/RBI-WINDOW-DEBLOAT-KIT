@@ -1,5 +1,5 @@
 # =====================================================================================================
-#  RBI Window Debloat Kit 1.2.0  (built from c3f4231)
+#  RBI Window Debloat Kit 1.2.0  (built from d816f22)
 #  Windows 10/11 debloat, privacy and gaming/VR tweaks with full undo, and installers for the
 #  EDX & RBI tools, winget apps and Scoop tools. Themed in E_DX Rose.
 #
