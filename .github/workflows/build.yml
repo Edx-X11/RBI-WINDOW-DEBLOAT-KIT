@@ -118,6 +118,10 @@ jobs:
         shell: powershell
         run: .\tests\roundtrip.ps1
 
+      - name: Real EDX tool installs (throwaway runner)
+        shell: powershell
+        run: .\tests\edx-install.ps1
+
       - name: Screenshots of the real window (both themes)
         shell: powershell
         run: |
