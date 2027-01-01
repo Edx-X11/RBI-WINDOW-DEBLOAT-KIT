@@ -1,5 +1,5 @@
 # =====================================================================================================
-#  RBI Window Debloat Kit 1.1.0  (built from 648dd57)
+#  RBI Window Debloat Kit 1.1.0  (built from 813587c)
 #  Windows 10/11 debloat, privacy and gaming/VR tweaks with full undo, and installers for the
 #  EDX & RBI tools, winget apps and Scoop tools. Themed in E_DX Rose.
 #
@@ -2839,6 +2839,7 @@ function Initialize-RbiContext {
     $ctx.RestorePointDone = $false
     $ctx.SessionBackup = $null
     $ctx.DataCache   = @{}
+    $ctx.ProvisionedCache = $null
     $ctx.AutoRestartExplorer = $true
     foreach ($d in @($root, $ctx.Logs, $ctx.Backups, $ctx.Bin)) {
         if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
@@ -3671,7 +3672,11 @@ function Remove-RbiAppx {
     param([string]$Name)
     $found = $false
     $pk = @(Get-AppxPackage -AllUsers -Name $Name -ErrorAction SilentlyContinue)
-    $prov = @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq $Name })
+    # Listing provisioned packages takes seconds, so read the list once per run.
+    if ($null -eq $global:RbiCtx.ProvisionedCache) {
+        $global:RbiCtx.ProvisionedCache = @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue)
+    }
+    $prov = @($global:RbiCtx.ProvisionedCache | Where-Object { $_.DisplayName -eq $Name })
     if ($pk.Count -eq 0 -and $prov.Count -eq 0) { Write-RbiLog "$Name isn't installed." Dim; return $false }
     if (Test-RbiDryRun) { Write-RbiLog "[dry run] remove $Name ($($pk.Count) installed, $($prov.Count) provisioned)" Dim; return $true }
     foreach ($p in $pk) {
@@ -3922,6 +3927,7 @@ function Invoke-RbiTweaks {
     Write-RbiLog "$verb $($Ids.Count) tweak(s)" Step
     if (-not $NoRestorePoint) { [void](New-RbiRestorePoint -Description ('RBI Window Debloat Kit: ' + $verb.ToLower() + ' tweaks')) }
     $state = Get-RbiState
+    $global:RbiCtx.ProvisionedCache = $null   # fresh package list for each batch
     $res = @{ applied = 0; failed = 0; skipped = 0 }
     $explorer = $false; $reboot = $false
     $i = 0
@@ -4240,6 +4246,18 @@ function Install-RbiRuntime {
         }
     }
     return $false
+}
+
+function Get-RbiWingetInstalledIds {
+    # IDs of everything winget sees installed (from its own export), or an empty list. Takes a few seconds.
+    if (-not (Test-RbiWinget)) { return @() }
+    $f = Join-Path ([IO.Path]::GetTempPath()) ('rbi-winget-' + [Guid]::NewGuid().ToString('N') + '.json')
+    try {
+        & winget export -o $f --accept-source-agreements --disable-interactivity 2>&1 | Out-Null
+        if (-not (Test-Path $f)) { return @() }
+        $j = Get-Content $f -Raw | ConvertFrom-Json
+        return @($j.Sources | ForEach-Object { $_.Packages } | ForEach-Object { $_.PackageIdentifier } | Where-Object { $_ })
+    } catch { return @() } finally { Remove-Item $f -Force -ErrorAction SilentlyContinue }
 }
 
 # ----------------------------------------------------------------------------------------------- src/edx-installer.ps1
@@ -5192,6 +5210,7 @@ function Update-RbiUiState {
             if (-not $mark -and $applied -contains $i.Key) { $mark = 'applied' }
         }
         if ($i.Kind -eq 'edx' -and $installed.ContainsKey($i.Key)) { $mark = 'installed' }
+        if ($i.Kind -eq 'app' -and $ui.InstalledApps -and ($ui.InstalledApps -contains $i.Key)) { $mark = 'installed' }
         if ($i.StateMark) { [void]$i.Row.Children.Remove($i.StateMark); $i.StateMark = $null }
         if ($mark) { $p = New-RbiPill $mark $brush; [void]$i.Row.Children.Add($p); $i.StateMark = $p }
     }
@@ -5301,7 +5320,8 @@ function Initialize-RbiAppsTab {
                     param($apps, $scoop)
                     if ($apps.Count) { [void](Install-RbiWingetApps -Ids $apps) }
                     if ($scoop.Count) { Install-RbiScoopApps -Names $scoop }
-                } -Arguments @($a, $s)
+                    @(Get-RbiWingetInstalledIds)
+                } -Arguments @($a, $s) -OnDone { param($r) if ($r -and $r.Count) { $global:RbiUi.InstalledApps = @($r); Update-RbiUiState } }
             } 'PrimaryButton'))
     [void]$ui.AppsActions.Children.Add((New-RbiButton 'Uninstall selected' {
                 $a = Get-RbiUiSelected 'app'
@@ -5448,11 +5468,12 @@ function Initialize-RbiInfoTab {
         '  E_DX Rose  '
     ) -join "`n"
     $refresh = {
-        Start-RbiUiJob -Name 'Reading system info' -Script { @{ Info = Get-RbiSystemInfo; Latest = Get-RbiLatestVersion } } -OnDone {
+        Start-RbiUiJob -Name 'Reading system info' -Script { @{ Info = Get-RbiSystemInfo; Latest = Get-RbiLatestVersion; Apps = @(Get-RbiWingetInstalledIds) } } -OnDone {
             param($r)
             if (-not $r -or -not $r.Count) { return }
             $res = $r[0]
             if ($res.Info) { Show-RbiSystemInfo $res.Info }
+            if ($res.Apps) { $global:RbiUi.InstalledApps = @($res.Apps); Update-RbiUiState }
             if ($res.Latest -and (Test-RbiNewerVersion $res.Latest $global:RbiCtx.Version)) {
                 $global:RbiUi.UpdateText.Text = "v$($res.Latest) AVAILABLE"
                 $global:RbiUi.UpdatePill.Visibility = 'Visible'
