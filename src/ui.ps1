@@ -321,6 +321,7 @@ function Update-RbiUiState {
             if (-not $mark -and $applied -contains $i.Key) { $mark = 'applied' }
         }
         if ($i.Kind -eq 'edx' -and $installed.ContainsKey($i.Key)) { $mark = 'installed' }
+        if ($i.Kind -eq 'app' -and $ui.InstalledApps -and ($ui.InstalledApps -contains $i.Key)) { $mark = 'installed' }
         if ($i.StateMark) { [void]$i.Row.Children.Remove($i.StateMark); $i.StateMark = $null }
         if ($mark) { $p = New-RbiPill $mark $brush; [void]$i.Row.Children.Add($p); $i.StateMark = $p }
     }
@@ -430,7 +431,8 @@ function Initialize-RbiAppsTab {
                     param($apps, $scoop)
                     if ($apps.Count) { [void](Install-RbiWingetApps -Ids $apps) }
                     if ($scoop.Count) { Install-RbiScoopApps -Names $scoop }
-                } -Arguments @($a, $s)
+                    @(Get-RbiWingetInstalledIds)
+                } -Arguments @($a, $s) -OnDone { param($r) if ($r -and $r.Count) { $global:RbiUi.InstalledApps = @($r); Update-RbiUiState } }
             } 'PrimaryButton'))
     [void]$ui.AppsActions.Children.Add((New-RbiButton 'Uninstall selected' {
                 $a = Get-RbiUiSelected 'app'
@@ -577,11 +579,12 @@ function Initialize-RbiInfoTab {
         '  E_DX Rose  '
     ) -join "`n"
     $refresh = {
-        Start-RbiUiJob -Name 'Reading system info' -Script { @{ Info = Get-RbiSystemInfo; Latest = Get-RbiLatestVersion } } -OnDone {
+        Start-RbiUiJob -Name 'Reading system info' -Script { @{ Info = Get-RbiSystemInfo; Latest = Get-RbiLatestVersion; Apps = @(Get-RbiWingetInstalledIds) } } -OnDone {
             param($r)
             if (-not $r -or -not $r.Count) { return }
             $res = $r[0]
             if ($res.Info) { Show-RbiSystemInfo $res.Info }
+            if ($res.Apps) { $global:RbiUi.InstalledApps = @($res.Apps); Update-RbiUiState }
             if ($res.Latest -and (Test-RbiNewerVersion $res.Latest $global:RbiCtx.Version)) {
                 $global:RbiUi.UpdateText.Text = "v$($res.Latest) AVAILABLE"
                 $global:RbiUi.UpdatePill.Visibility = 'Visible'

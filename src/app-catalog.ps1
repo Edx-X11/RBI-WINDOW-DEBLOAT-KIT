@@ -225,3 +225,15 @@ function Install-RbiRuntime {
     }
     return $false
 }
+
+function Get-RbiWingetInstalledIds {
+    # IDs of everything winget sees installed (from its own export), or an empty list. Takes a few seconds.
+    if (-not (Test-RbiWinget)) { return @() }
+    $f = Join-Path ([IO.Path]::GetTempPath()) ('rbi-winget-' + [Guid]::NewGuid().ToString('N') + '.json')
+    try {
+        & winget export -o $f --accept-source-agreements --disable-interactivity 2>&1 | Out-Null
+        if (-not (Test-Path $f)) { return @() }
+        $j = Get-Content $f -Raw | ConvertFrom-Json
+        return @($j.Sources | ForEach-Object { $_.Packages } | ForEach-Object { $_.PackageIdentifier } | Where-Object { $_ })
+    } catch { return @() } finally { Remove-Item $f -Force -ErrorAction SilentlyContinue }
+}

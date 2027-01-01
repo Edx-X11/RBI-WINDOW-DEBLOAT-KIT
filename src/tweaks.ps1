@@ -115,7 +115,11 @@ function Remove-RbiAppx {
     param([string]$Name)
     $found = $false
     $pk = @(Get-AppxPackage -AllUsers -Name $Name -ErrorAction SilentlyContinue)
-    $prov = @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq $Name })
+    # Listing provisioned packages takes seconds, so read the list once per run.
+    if ($null -eq $global:RbiCtx.ProvisionedCache) {
+        $global:RbiCtx.ProvisionedCache = @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue)
+    }
+    $prov = @($global:RbiCtx.ProvisionedCache | Where-Object { $_.DisplayName -eq $Name })
     if ($pk.Count -eq 0 -and $prov.Count -eq 0) { Write-RbiLog "$Name isn't installed." Dim; return $false }
     if (Test-RbiDryRun) { Write-RbiLog "[dry run] remove $Name ($($pk.Count) installed, $($prov.Count) provisioned)" Dim; return $true }
     foreach ($p in $pk) {
@@ -366,6 +370,7 @@ function Invoke-RbiTweaks {
     Write-RbiLog "$verb $($Ids.Count) tweak(s)" Step
     if (-not $NoRestorePoint) { [void](New-RbiRestorePoint -Description ('RBI Window Debloat Kit: ' + $verb.ToLower() + ' tweaks')) }
     $state = Get-RbiState
+    $global:RbiCtx.ProvisionedCache = $null   # fresh package list for each batch
     $res = @{ applied = 0; failed = 0; skipped = 0 }
     $explorer = $false; $reboot = $false
     $i = 0

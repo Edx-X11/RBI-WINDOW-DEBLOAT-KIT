@@ -26,6 +26,7 @@ function Initialize-RbiContext {
     $ctx.RestorePointDone = $false
     $ctx.SessionBackup = $null
     $ctx.DataCache   = @{}
+    $ctx.ProvisionedCache = $null
     $ctx.AutoRestartExplorer = $true
     foreach ($d in @($root, $ctx.Logs, $ctx.Backups, $ctx.Bin)) {
         if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
