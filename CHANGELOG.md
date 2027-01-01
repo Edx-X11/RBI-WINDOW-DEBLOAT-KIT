@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- The Apps tab marks apps that are already installed (read from winget when the window opens, and again after installs).
+- **Copy log** button in the drawer, for issue reports.
+- Removing preinstalled apps is much faster: Windows' provisioned-package list is read once per batch instead of once per app.
+- CI now installs four EDX tools for real (own installer, Python wheel, theme pack and setup exe), runs their commands and tests removal, and installs a winget app for real. Two quick pushes in a row no longer make the bundle commit fail.
+
 ## 1.1.0
 
 - Tweaks already in effect on the PC (set by hand, a policy or another tool) now show an **already on** pill, and half-set ones show **partly on**, next to the **applied** pill for tweaks this kit changed.

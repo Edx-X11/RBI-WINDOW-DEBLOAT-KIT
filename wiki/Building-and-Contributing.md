@@ -19,6 +19,8 @@ src/
     edx-tools.json   Edx-X11 tools: repos, release file patterns, runtimes, own installers
 build.ps1            checks src/ and bundles it into dist/rbi-debloat.ps1
 tests/roundtrip.ps1  real apply/undo test for CI runners
+tests/edx-install.ps1  real EDX tool installs for CI runners
+tests/app-install.ps1  real winget install for CI runners
 tools/gen-docs.py    writes the wiki's Tweaks, Apps and EDX-Suite pages and the website from src/data
 ```
 
@@ -39,4 +41,4 @@ The bundle is ASCII-only so Windows PowerShell 5.1 reads it correctly; `build.ps
 
 ## CI
 
-Every push and pull request runs on `windows-latest`: syntax and ASCII checks, PSScriptAnalyzer, the build, `--selftest` (the full window, built but not shown), dry runs of every preset, the update policy, features, repairs and a profile export/import, a dry run that resolves every EDX tool against its real GitHub release, and the real apply/undo round trip. On `main` the bundle is committed to `dist/`, and a new `VERSION` gets a GitHub release.
+Every push and pull request runs on `windows-latest`: syntax and ASCII checks, PSScriptAnalyzer, the build, `--selftest` (the full window, built but not shown), dry runs of every preset, the update policy, features, repairs and a profile export/import, a dry run that resolves every EDX tool against its real GitHub release, the real apply/undo round trip, real installs of four EDX tools (one per install method: own installer, Python wheel, theme pack, setup exe) with their commands checked and removal tested, a real winget install of 7-Zip, and launches done the way people start the kit (a script block with flags, and the bundle loaded from text as `irm | iex` does). On `main` the bundle is committed to `dist/`, and a new `VERSION` gets a GitHub release.
