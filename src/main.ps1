@@ -35,6 +35,7 @@ With flags:
   --dry-run                   log what would change, change nothing
   --theme rose|dawn           window theme
   --list                      list every tweak, app and EDX item
+  --status                    show which tweaks are applied by the kit, already in effect, or off
   --selftest                  build the window without showing it, then exit
   --screenshot DIR            save PNG screenshots of the window in both themes to DIR
   --version, --help
@@ -201,13 +202,17 @@ function Start-RbiDebloatKit {
     if ($f['version']) { Write-Host "RBI Window Debloat Kit $script:RbiVersion"; return 0 }
 
     $actions = @('preset', 'tweaks', 'undo', 'install-edx', 'install-apps-preset', 'install', 'scoop', 'import-config', 'export-config', 'update-policy', 'feature', 'repair', 'screenshot')
-    $actionFlags = @('undo-all', 'install-edx-all', 'install-edx-cli', 'install-edx-desktop', 'install-foss', 'no-driver-updates', 'list', 'selftest')
+    $actionFlags = @('undo-all', 'install-edx-all', 'install-edx-cli', 'install-edx-desktop', 'install-foss', 'no-driver-updates', 'list', 'status', 'selftest')
     $cli = [bool]$f['cli'] -or @($actions | Where-Object { $v.ContainsKey($_) }).Count -gt 0 -or @($actionFlags | Where-Object { $f[$_] }).Count -gt 0
     $gui = -not $cli -or $f['selftest'] -or $v.ContainsKey('screenshot')
 
     if ($f['list']) {
         [void](Initialize-RbiContext -Cli -SourceUrl $script:RbiSourceUrl)
         Show-RbiList; return 0
+    }
+    if ($f['status']) {
+        [void](Initialize-RbiContext -Cli -SourceUrl $script:RbiSourceUrl)
+        Show-RbiStatus; return 0
     }
 
     # Windows PowerShell 5.1 (Desktop), as administrator, in an STA thread for WPF.

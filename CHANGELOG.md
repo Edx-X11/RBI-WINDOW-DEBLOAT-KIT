@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Tweaks already in effect on the PC (set by hand, a policy or another tool) now show an **already on** pill, and half-set ones show **partly on**, next to the **applied** pill for tweaks this kit changed.
+- New `--status` flag lists every tweak as applied, already on, partly on or off.
+- The window checks for a newer release in the background and shows a pill in the header that opens it.
+- Ctrl+F jumps to search; Esc clears it.
+- The self-test now runs a real background job through the same path every button uses, and CI launches the kit the way people do: through a script block with flags, and loaded from text as `irm | iex` does.
+
 ## 1.0.0
 
 First release.

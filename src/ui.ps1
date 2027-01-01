@@ -35,6 +35,10 @@ $styles
     <Border Background="{DynamicResource BgDeep}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="20,14">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Border x:Name="UpdatePill" Style="{StaticResource Pill}" BorderBrush="{DynamicResource Highlight}" Visibility="Collapsed" Cursor="Hand"
+                  ToolTip="A newer version is out. Click to open the release; run the launch command again to use it.">
+            <TextBlock x:Name="UpdateText" Foreground="{DynamicResource Highlight}" FontSize="11" FontWeight="SemiBold"/>
+          </Border>
           <Border x:Name="DryPill" Style="{StaticResource Pill}" BorderBrush="{DynamicResource Warning}" Visibility="Collapsed">
             <TextBlock Text="DRY RUN" Foreground="{DynamicResource Warning}" FontSize="11" FontWeight="SemiBold"/>
           </Border>
@@ -63,7 +67,7 @@ $styles
         <TextBox x:Name="SearchBox" Height="36" VerticalContentAlignment="Center" Padding="34,6,8,6"/>
         <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource Faint}"
                    VerticalAlignment="Center" Margin="12,0,0,0" IsHitTestVisible="False"/>
-        <TextBlock x:Name="SearchHint" Text="Search every app, tweak and tool..." Foreground="{DynamicResource Faint}"
+        <TextBlock x:Name="SearchHint" Text="Search every app, tweak and tool...  (Ctrl+F)" Foreground="{DynamicResource Faint}"
                    VerticalAlignment="Center" Margin="36,0,0,0" IsHitTestVisible="False"/>
       </Grid>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
@@ -304,12 +308,21 @@ function Update-RbiUiState {
     $ui = $global:RbiUi
     $applied = Get-RbiAppliedTweakIds
     $installed = Get-RbiInstalledRecords
+    $status = @{}
+    try { $status = Get-RbiTweakStatusMap } catch { }
     foreach ($i in $ui.Items) {
-        $mark = $null
-        if ($i.Kind -eq 'tweak' -and $applied -contains $i.Key) { $mark = 'applied' }
+        $mark = $null; $brush = 'Success'
+        if ($i.Kind -eq 'tweak') {
+            switch ($status[$i.Key]) {
+                'applied' { $mark = 'applied' }
+                'active'  { $mark = 'already on'; $brush = 'Info' }
+                'partial' { $mark = 'partly on'; $brush = 'Faint' }
+            }
+            if (-not $mark -and $applied -contains $i.Key) { $mark = 'applied' }
+        }
         if ($i.Kind -eq 'edx' -and $installed.ContainsKey($i.Key)) { $mark = 'installed' }
         if ($i.StateMark) { [void]$i.Row.Children.Remove($i.StateMark); $i.StateMark = $null }
-        if ($mark) { $p = New-RbiPill $mark 'Success'; [void]$i.Row.Children.Add($p); $i.StateMark = $p }
+        if ($mark) { $p = New-RbiPill $mark $brush; [void]$i.Row.Children.Add($p); $i.StateMark = $p }
     }
     if ($ui.UpdSecurity) {
         $ui.UpdSecurity.IsChecked = ($applied -contains 'updates-security')
@@ -563,7 +576,18 @@ function Initialize-RbiInfoTab {
         '',
         '  E_DX Rose  '
     ) -join "`n"
-    $refresh = { Start-RbiUiJob -Name 'Reading system info' -Script { Get-RbiSystemInfo } -OnDone { param($r) if ($r -and $r.Count) { Show-RbiSystemInfo $r[0] } } }
+    $refresh = {
+        Start-RbiUiJob -Name 'Reading system info' -Script { @{ Info = Get-RbiSystemInfo; Latest = Get-RbiLatestVersion } } -OnDone {
+            param($r)
+            if (-not $r -or -not $r.Count) { return }
+            $res = $r[0]
+            if ($res.Info) { Show-RbiSystemInfo $res.Info }
+            if ($res.Latest -and (Test-RbiNewerVersion $res.Latest $global:RbiCtx.Version)) {
+                $global:RbiUi.UpdateText.Text = "v$($res.Latest) AVAILABLE"
+                $global:RbiUi.UpdatePill.Visibility = 'Visible'
+            }
+        }
+    }
     $ui.InfoRefresh = $refresh
     $ui.InfoRefreshBtn.Add_Click($refresh)
     $ui.InfoCopyBtn.Add_Click({
@@ -644,6 +668,15 @@ function New-RbiMainWindow {
     $ui.CancelBtn.Add_Click({ $global:RbiCtx.Cancel = $true; $global:RbiUi.StatusText.Text = 'Stopping after the current item...' })
     $ui.OpenFolderBtn.Add_Click({ Start-Process explorer.exe $global:RbiCtx.Root })
 
+    $ui.UpdatePill.Add_MouseLeftButtonUp({ Start-Process 'https://github.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT/releases/latest' })
+    # Ctrl+F jumps to search, Esc clears it
+    $window.Add_PreviewKeyDown({
+            param($s, $e)
+            $ctrl = ([System.Windows.Input.Keyboard]::Modifiers -band [System.Windows.Input.ModifierKeys]::Control) -ne 0
+            if ($ctrl -and $e.Key -eq 'F') { $global:RbiUi.SearchBox.Focus() | Out-Null; $global:RbiUi.SearchBox.SelectAll(); $e.Handled = $true }
+            elseif ($e.Key -eq 'Escape' -and $global:RbiUi.SearchBox.Text) { $global:RbiUi.SearchBox.Text = ''; $e.Handled = $true }
+        })
+
     $timer = New-Object System.Windows.Threading.DispatcherTimer
     $timer.Interval = [TimeSpan]::FromMilliseconds(120)
     $timer.Add_Tick({ Update-RbiUiTick })
@@ -681,6 +714,25 @@ function Test-RbiUi {
     $ui.SearchBox.Text = ''; Update-RbiUiFilter
     Set-RbiUiSelected 'tweak' (Get-RbiPresetTweakIds 'vr') -Exclusive
     $sel = (Get-RbiUiSelected 'tweak').Count
+    # Run a real background job the way every button does: functions copied into a runspace, log lines and the
+    # result coming back through the queue and OnDone.
+    $global:RbiSelfTestResult = $null
+    Start-RbiUiJob -Name 'Self-test job' -Script {
+        Write-RbiLog 'self-test job running' Ok
+        Set-RbiProgress 50 'halfway'
+        @{ Tweaks = @(Get-RbiTweaks).Count; Status = (Get-RbiTweakStatusMap).Count; Admin = (Test-RbiAdmin) }
+    } -OnDone { param($r) $global:RbiSelfTestResult = $r[0] }
+    $deadline = (Get-Date).AddSeconds(90)
+    while ($global:RbiCtx.Busy -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 100; Update-RbiUiTick }
+    if ($global:RbiCtx.Busy) { throw 'the background job did not finish within 90 seconds' }
+    $jr = $global:RbiSelfTestResult
+    if (-not $jr -or $jr.Tweaks -lt 1 -or $jr.Status -ne $jr.Tweaks) { throw "the background job returned the wrong result ($($jr | Out-String))" }
+    if ($ui.LogBox.Text -notmatch 'self-test job running') { throw 'log lines from the background job did not reach the log box' }
+    foreach ($b in $ui.ActionButtons) { if (-not $b.IsEnabled) { throw 'buttons stayed disabled after the job finished' } }
+    Update-RbiUiState
+    $marks = @($ui.Items | Where-Object { $_.StateMark }).Count
+    Write-RbiLog "Background job round trip OK ($($jr.Tweaks) tweaks checked in the runspace; $marks items show a status)." Ok
+    if (-not (Test-RbiNewerVersion '9.9.9' '1.0.0') -or (Test-RbiNewerVersion '1.0.0' '1.0.0') -or (Test-RbiNewerVersion 'x' '1.0.0')) { throw 'Test-RbiNewerVersion is wrong' }
     Write-RbiLog ("UI self-test passed: {0} tweaks, {1} apps, {2} EDX items, {3} Scoop tools, {4} cards; VR preset ticks {5}." -f $counts['tweak'], $counts['app'], $counts['edx'], $counts['scoop'], $ui.Cards.Count, $sel) Ok
     $ui.Window.Close()
 }

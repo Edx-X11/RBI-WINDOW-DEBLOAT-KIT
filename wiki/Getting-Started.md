@@ -27,7 +27,9 @@ Other ways in:
 | **Config & Repairs** | Windows features (WSL 2, Hyper-V, Sandbox, .NET 3.5, DirectPlay), Windows Update policy, and repair buttons. |
 | **System Info** | A Gromfetch-style readout of Windows, CPU, GPU, memory, disks, power plan, runtimes and installed EDX tools, with **Copy specs to clipboard**. |
 
-Hover anything for what it does. The search box at the top filters every tab at once.
+Hover anything for what it does. The search box at the top (Ctrl+F) filters every tab at once.
+
+Next to each tweak, **applied** means this kit changed it (and can undo it), **already on** means the PC already has those settings, and **partly on** means some of them. A pill in the header appears when a newer version is out.
 
 ## Presets
 

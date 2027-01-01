@@ -401,3 +401,58 @@ function Undo-RbiAllTweaks {
     if ($ids.Count -eq 0) { Write-RbiLog 'Nothing to undo: no tweaks from this kit are applied.' Ok; return @{ applied = 0; failed = 0; skipped = 0 } }
     return (Invoke-RbiTweaks -Ids $ids -Undo -NoRestorePoint:$NoRestorePoint)
 }
+
+# ------------------------------------------------------------------ status
+
+function Get-RbiTweakStatus {
+    # 'applied' = this kit applied it (undo available); 'active' = the PC already has these values (set by hand,
+    # by policy or by another tool); 'partial' = some of them; 'off' = none; 'unknown' = nothing simple to check
+    # (handlers, Appx, OneDrive). Reads only the registry and service start types.
+    param([Parameter(Mandatory)]$Tweak, [string[]]$Applied = @())
+    if ($Applied -contains $Tweak.id) { return 'applied' }
+    $checks = 0; $hits = 0
+    foreach ($r in @(Get-RbiProp $Tweak 'registry' @())) {
+        if (-not $r) { continue }
+        $checks++
+        $cur = Get-RbiRegistryValue $r.path $r.name
+        if ($cur.Exists) {
+            $a = $cur.Value; $b = $r.value
+            if ($r.type -eq 'DWord') { $a = [uint32]([int64]$a -band 0xFFFFFFFFL); $b = [uint32]([int64]$b -band 0xFFFFFFFFL) }
+            if ([string]$a -eq [string]$b) { $hits++ }
+        }
+    }
+    foreach ($s in @(Get-RbiProp $Tweak 'services' @())) {
+        if (-not $s) { continue }
+        $cur = Get-RbiServiceStart $s.name
+        if ($null -eq $cur) { continue }
+        $checks++
+        if ($cur -eq $s.startup -or ($s.startup -eq 'Automatic' -and $cur -eq 'AutomaticDelayed')) { $hits++ }
+    }
+    if ($checks -eq 0) { return 'unknown' }
+    if ($hits -eq $checks) { return 'active' }
+    if ($hits -gt 0) { return 'partial' }
+    return 'off'
+}
+
+function Get-RbiTweakStatusMap {
+    $applied = Get-RbiAppliedTweakIds
+    $map = @{}
+    foreach ($t in Get-RbiTweaks) { $map[$t.id] = Get-RbiTweakStatus -Tweak $t -Applied $applied }
+    return $map
+}
+
+function Show-RbiStatus {
+    $map = Get-RbiTweakStatusMap
+    $data = Get-RbiData 'tweaks'
+    foreach ($c in $data.categories) {
+        Write-Host "`n$($c.name)" -ForegroundColor Magenta
+        foreach ($t in @($data.tweaks | Where-Object { $_.category -eq $c.id })) {
+            $s = $map[$t.id]
+            $color = switch ($s) { 'applied' { 'Green' } 'active' { 'Cyan' } 'partial' { 'Yellow' } 'off' { 'DarkGray' } default { 'DarkGray' } }
+            Write-Host ('  {0,-9} {1,-26} {2}' -f $s, $t.id, $t.name) -ForegroundColor $color
+        }
+    }
+    $n = @($map.Values | Where-Object { $_ -eq 'applied' }).Count
+    $a = @($map.Values | Where-Object { $_ -eq 'active' }).Count
+    Write-Host "`n$n applied by this kit (undo available), $a already in effect, $($map.Count - $n - $a) not set or not checkable.`n"
+}

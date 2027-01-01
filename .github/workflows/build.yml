@@ -79,12 +79,31 @@ jobs:
           Run @('--version')
           Run @('--help')
           Run @('--list')
+          Run @('--status')
           Run @('--selftest')
           foreach ($p in 'minimal', 'standard', 'gaming', 'vr') { Run @('--cli', '--dry-run', '--preset', $p) }
           Run @('--cli', '--dry-run', '--undo-all')
           Run @('--cli', '--dry-run', '--update-policy', 'security', '--no-driver-updates', '--repair', 'temp,dns', '--feature', 'directplay')
           Run @('--cli', '--dry-run', '--export-config', "$env:RUNNER_TEMP\profile.json", '--preset', 'gaming', '--install-foss')
           Run @('--cli', '--dry-run', '--import-config', "$env:RUNNER_TEMP\profile.json")
+
+      - name: Launch the way users do (script block with flags, and irm | iex style)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $text = Get-Content dist\rbi-debloat.ps1 -Raw
+          # & ([scriptblock]::Create((irm ...))) --flags
+          $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Get-Content 'dist\rbi-debloat.ps1' -Raw))) --version"
+          Write-Host $out
+          if ("$out" -notmatch 'RBI Window Debloat Kit \d') { throw 'script-block launch with --version failed' }
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Get-Content 'dist\rbi-debloat.ps1' -Raw))) --cli --dry-run --preset minimal"
+          if ($LASTEXITCODE) { throw "script-block dry run exited $LASTEXITCODE" }
+          # irm | iex: the text must define everything and start without a file path. --help via a script block
+          # that only loads the functions proves the bundle parses and loads as a plain string.
+          $sb = [scriptblock]::Create($text.Replace('$rbiExitCode = Start-RbiDebloatKit -Arguments $args', '$rbiExitCode = 0'))
+          . $sb
+          if (-not (Get-Command Start-RbiDebloatKit -ErrorAction SilentlyContinue)) { throw 'functions did not load from the text' }
+          if ((Start-RbiDebloatKit -Arguments @('--help')) -ne 0) { throw '--help from loaded text failed' }
 
       - name: Resolve every EDX tool against its real GitHub release (dry run)
         shell: powershell

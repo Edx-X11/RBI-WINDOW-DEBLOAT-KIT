@@ -60,6 +60,7 @@ It asks for administrator rights itself. Other ways to start it:
 | `--repair sfc,dism,network,dns,wureset,store,temp` | Run repairs |
 | `--no-restore-point`, `--no-explorer-restart` | Skip the restore point / the Explorer restart |
 | `--dry-run` | Log what would change, change nothing |
+| `--status` | Which tweaks are applied by the kit, already on, or off |
 | `--list`, `--help`, `--version` | |
 
 Every flag is explained on the wiki's [Command Line](https://github.com/Edx-X11/RBI-WINDOW-DEBLOAT-KIT/wiki/Command-Line) page.
@@ -75,7 +76,7 @@ Every flag is explained on the wiki's [Command Line](https://github.com/Edx-X11/
 | **Config & Repairs** | WSL 2, Hyper-V, Sandbox, .NET 3.5, DirectPlay; Windows Update policy; SFC, DISM, network, Windows Update and Store repairs |
 | **System Info** | A Gromfetch-style readout of Windows, CPU, GPU, memory, disks, power plan, runtimes and installed EDX tools, with **Copy specs to clipboard** |
 
-A search box filters every tab at once, **Select all** / **Clear** work per tab, **Import config** / **Export config** save your choices as JSON, and the drawer at the bottom shows live progress and the log. **Dry run** shows what would change without changing anything. The header switch flips between E_DX Rose and Rose Dawn.
+A search box filters every tab at once, **Select all** / **Clear** work per tab, **Import config** / **Export config** save your choices as JSON, and the drawer at the bottom shows live progress and the log. **Dry run** shows what would change without changing anything. The header switch flips between E_DX Rose and Rose Dawn. Tweaks show **applied** when this kit changed them and **already on** when the PC already has those settings. Ctrl+F jumps to search.
 
 ### Presets
 

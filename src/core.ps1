@@ -393,3 +393,19 @@ function Restart-RbiExplorer {
     Start-Sleep -Milliseconds 800
     if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
 }
+
+function Get-RbiLatestVersion {
+    # Newest published release of the kit, or $null when offline or rate-limited. Never throws.
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        $r = Invoke-RestMethod -Uri 'https://api.github.com/repos/Edx-X11/RBI-WINDOW-DEBLOAT-KIT/releases/latest' -Headers (Get-RbiWebHeaders) -UseBasicParsing -TimeoutSec 8 -ErrorAction Stop
+        return ([string]$r.tag_name).TrimStart('v')
+    } catch { return $null }
+}
+
+function Test-RbiNewerVersion {
+    param([string]$Latest, [string]$Current)
+    $a = $null; $b = $null
+    if (-not [version]::TryParse($Latest, [ref]$a) -or -not [version]::TryParse($Current, [ref]$b)) { return $false }
+    return ($a -gt $b)
+}
