@@ -122,6 +122,11 @@ jobs:
         shell: powershell
         run: .\tests\edx-install.ps1
 
+      - name: Real winget install (informational; Server runners may lack winget)
+        continue-on-error: true
+        shell: powershell
+        run: .\tests\app-install.ps1
+
       - name: Screenshots of the real window (both themes)
         shell: powershell
         run: |
