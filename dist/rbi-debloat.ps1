@@ -1,5 +1,5 @@
 # =====================================================================================================
-#  RBI Window Debloat Kit 1.2.0  (built from df2a610)
+#  RBI Window Debloat Kit 1.2.0  (built from c3f4231)
 #  Windows 10/11 debloat, privacy and gaming/VR tweaks with full undo, and installers for the
 #  EDX & RBI tools, winget apps and Scoop tools. Themed in E_DX Rose.
 #
@@ -5362,12 +5362,25 @@ function Add-RbiTweakActions {
     $ui = $global:RbiUi
     $names = @{ standard = 'Standard (recommended)'; minimal = 'Minimal (safe)'; gaming = 'Gaming'; vr = 'Gaming & VR' }
     foreach ($p in $Presets) {
-        $b = New-RbiButton $names[$p] ([scriptblock]::Create("Set-RbiUiSelected 'tweak' (Get-RbiPresetTweakIds '$p') -Exclusive; `$global:RbiUi.StatusText.Text = 'Selected the $($names[$p]) preset on both tweak tabs. Press Apply selected.'")) $null 'Ticks this preset''s tweaks on the Debloat and Gaming tabs. Nothing changes until you press Apply selected.' -NoLock
+        $label = '{0}  ({1})' -f $names[$p], @(Get-RbiPresetTweakIds $p).Count
+        $b = New-RbiButton $label ([scriptblock]::Create("Set-RbiUiSelected 'tweak' (Get-RbiPresetTweakIds '$p') -Exclusive; `$global:RbiUi.StatusText.Text = 'Selected the $($names[$p]) preset on both tweak tabs. Press Apply selected.'")) $null 'Ticks this preset''s tweaks on the Debloat and Gaming tabs. Nothing changes until you press Apply selected.' -NoLock
         [void]$Panel.Children.Add($b)
     }
     [void]$Panel.Children.Add((New-RbiButton 'Apply selected' {
                 $ids = Get-RbiUiSelected 'tweak'
                 if (-not $ids.Count) { $global:RbiUi.StatusText.Text = 'Tick some tweaks first.'; return }
+                if (-not $global:RbiCtx.DryRun) {
+                    $ts = @($ids | ForEach-Object { Get-RbiTweak $_ })
+                    $apps = @($ts | Where-Object { (Get-RbiProp $_ 'appx') -or (Get-RbiProp $_ 'handler') -eq 'OneDrive' }).Count
+                    $boot = @($ts | Where-Object { Get-RbiProp $_ 'reboot' }).Count
+                    $warn = @($ts | Where-Object { Get-RbiProp $_ 'warning' } | ForEach-Object { $_.name })
+                    $msg = "Apply $($ids.Count) tweak(s)?"
+                    if ($apps) { $msg += "`n`n$apps remove preinstalled apps." }
+                    if ($boot) { $msg += "`n$boot need a restart to take effect." }
+                    if ($warn.Count) { $msg += "`n`nCareful with: " + ($warn -join '; ') + '.' }
+                    $msg += "`n`nEverything is backed up first and can be undone."
+                    if (-not (Confirm-Rbi $msg)) { return }
+                }
                 $rp = [bool]$global:RbiUi.RestoreBox.IsChecked
                 Start-RbiUiJob -Name "Applying $($ids.Count) tweak(s)" -Script { param($ids, $rp) [void](Invoke-RbiTweaks -Ids $ids -NoRestorePoint:(-not $rp)) } -Arguments @($ids, $rp) -OnDone $global:RbiUi.RefreshState
             } 'PrimaryButton' 'Applies every ticked tweak on the Debloat and Gaming tabs. Originals are backed up first.'))
