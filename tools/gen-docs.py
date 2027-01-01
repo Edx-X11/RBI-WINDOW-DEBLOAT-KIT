@@ -181,7 +181,56 @@ def build_site(dest):
     print(f"site built in {dest}")
 
 
+def validate():
+    """Fails on catalog mistakes a typo could cause: bad types, presets, hives, duplicate IDs, missing text."""
+    t, a, e = load("tweaks.json"), load("apps.json"), load("edx-tools.json")
+    errs = []
+    cats = {c["id"] for c in t["categories"]}
+    presets = {"minimal", "standard", "gaming", "vr"}
+    kinds = {"DWord", "QWord", "String", "ExpandString", "MultiString", "Binary"}
+    starts = {"Automatic", "AutomaticDelayed", "Manual", "Disabled"}
+    seen = set()
+    for x in t["tweaks"]:
+        i = x.get("id", "?")
+        if i in seen: errs.append(f"tweak {i}: duplicate id")
+        seen.add(i)
+        if x.get("category") not in cats: errs.append(f"tweak {i}: unknown category")
+        if not x.get("name") or len(x.get("description", "")) < 20: errs.append(f"tweak {i}: name or description missing")
+        if set(x.get("presets", [])) - presets: errs.append(f"tweak {i}: unknown preset")
+        if not any(x.get(k) for k in ("registry", "services", "tasks", "appx", "handler")): errs.append(f"tweak {i}: does nothing")
+        for r in x.get("registry", []):
+            if not r["path"].startswith(("HKLM:\\", "HKCU:\\")): errs.append(f"tweak {i}: bad hive {r['path']}")
+            if r["type"] not in kinds: errs.append(f"tweak {i}: bad type {r['type']}")
+            if r["type"] == "DWord" and not (isinstance(r["value"], int) and 0 <= r["value"] <= 0xFFFFFFFF): errs.append(f"tweak {i}: DWord out of range")
+        for sv in x.get("services", []):
+            if sv["startup"] not in starts: errs.append(f"tweak {i}: bad startup {sv['startup']}")
+        for k in x.get("tasks", []):
+            if not k.startswith("\\"): errs.append(f"tweak {i}: task path must start with a backslash")
+        if x.get("handler") and x["handler"] not in {"UltimatePower", "Hibernation", "UsbSuspend", "OneDrive", "Nagle"}: errs.append(f"tweak {i}: unknown handler")
+    acats = {c["id"] for c in a["categories"]}
+    apre = {p["id"] for p in a["presets"]}
+    ids = [x["id"] for x in a["apps"]]
+    if len(ids) != len(set(ids)): errs.append("apps: duplicate winget id")
+    for x in a["apps"]:
+        if x["category"] not in acats: errs.append(f"app {x['id']}: unknown category")
+        if set(x["presets"]) - apre: errs.append(f"app {x['id']}: unknown preset")
+        if "." not in x["id"] or " " in x["id"]: errs.append(f"app {x['id']}: not a winget id")
+    types = {"msi", "inno", "nsis", "zip", "jar", "exe", "wheel", "theme", "vsix"}
+    for x in e["tools"]:
+        if not x.get("assets") and not x.get("installer"): errs.append(f"tool {x['id']}: nothing to install")
+        for s_ in x["assets"]:
+            if s_["type"] not in types: errs.append(f"tool {x['id']}: bad asset type {s_['type']}")
+            if s_["variant"] not in ("app", "cli"): errs.append(f"tool {x['id']}: bad variant")
+            if s_["type"] == "zip" and not s_.get("exe"): errs.append(f"tool {x['id']}: zip needs an exe")
+            if s_["type"] == "wheel" and not s_.get("commands"): errs.append(f"tool {x['id']}: wheel needs commands")
+    if errs:
+        print("Catalog problems:\n  " + "\n  ".join(errs))
+        sys.exit(1)
+    print(f"catalogs valid: {len(t['tweaks'])} tweaks, {len(a['apps'])} apps, {len(e['tools'])} tools")
+
+
 def main():
+    validate()
     if "--site" in sys.argv:
         build_site(sys.argv[sys.argv.index("--site") + 1])
         return

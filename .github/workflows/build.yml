@@ -67,6 +67,14 @@ jobs:
           $hash = (Get-FileHash "dist/rbi-debloat.ps1" -Algorithm SHA256).Hash.ToLower()
           "$hash  rbi-debloat.ps1" | Out-File -FilePath "dist/rbi-debloat.ps1.sha256" -Encoding ascii
 
+      - name: Unit tests (Pester)
+        shell: pwsh
+        run: |
+          if (-not (Get-Module -ListAvailable Pester | Where-Object Version -ge '5.0')) { Install-Module Pester -MinimumVersion 5.5 -Force -Scope CurrentUser -SkipPublisherCheck }
+          Import-Module Pester -MinimumVersion 5.0
+          $r = Invoke-Pester -Path tests/unit.Tests.ps1 -Output Detailed -PassThru
+          if ($r.FailedCount -gt 0) { exit 1 }
+
       - name: Smoke test (Windows PowerShell 5.1)
         shell: powershell
         run: |
@@ -185,5 +193,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Wiki and site lists match src/data
+      - name: Catalogs valid; wiki and README lists match src/data
         run: python3 tools/gen-docs.py --check
