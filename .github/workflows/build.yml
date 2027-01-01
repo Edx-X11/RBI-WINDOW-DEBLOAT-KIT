@@ -143,7 +143,16 @@ jobs:
           git add dist/rbi-debloat.ps1 dist/rbi-debloat.ps1.sha256 docs/screenshot-rose.png docs/screenshot-dawn.png
           if git diff --staged --quiet; then echo "dist/ and screenshots already up to date"; exit 0; fi
           git commit -m "chore(build): bundle dist/rbi-debloat.ps1 and screenshots [skip ci]"
-          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          for i in 1 2 3; do
+            if ! git pull --rebase origin main; then
+              # a newer push changed the bundle too; its own run commits the newer build
+              git rebase --abort || true
+              echo "main moved on with its own bundle; leaving dist/ to that run"
+              exit 0
+            fi
+            git push origin HEAD:main && exit 0
+            sleep 5
+          done
           exit 1
 
       - name: Publish a release for a new VERSION
