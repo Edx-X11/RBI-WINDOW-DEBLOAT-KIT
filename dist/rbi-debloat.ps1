@@ -1,5 +1,5 @@
 # =====================================================================================================
-#  RBI Window Debloat Kit 1.2.0  (built from d816f22)
+#  RBI Window Debloat Kit 1.2.0  (built from d6a5306)
 #  Windows 10/11 debloat, privacy and gaming/VR tweaks with full undo, and installers for the
 #  EDX & RBI tools, winget apps and Scoop tools. Themed in E_DX Rose.
 #
@@ -4688,6 +4688,31 @@ function Remove-RbiEdxTool {
     Write-RbiLog "$($t.name) removed." Ok
 }
 
+function Update-RbiEdxTools {
+    # Reinstalls installed EDX tools whose latest release is newer than the installed one. Tools installed by their
+    # own installer script are run again (those scripts update in place). Returns keys updated.
+    $rec = Get-RbiInstalledRecords
+    if (-not $rec.Count) { Write-RbiLog 'No EDX tools installed by this kit yet.' Ok; return @() }
+    Write-RbiLog "Checking $($rec.Count) installed EDX item(s) for updates" Step
+    $todo = @()
+    foreach ($k in ($rec.Keys | Sort-Object)) {
+        $r = $rec[$k]
+        $id, $variant = $k -split ':', 2
+        $t = Get-RbiEdxTool $id
+        if (-not $t) { continue }
+        if ($r.method -eq 'own installer') { $todo += $k; Write-RbiLog "$($t.name): re-running its installer to update" Dim; continue }
+        $specs = @($t.assets | Where-Object { $_.variant -eq $variant -and -not (Get-RbiProp $_ 'optional') })
+        $hit = Find-RbiReleaseAsset -Repo $t.repo -Assets $specs
+        if (-not $hit) { continue }
+        $latest = [string]$hit.Release.tag_name
+        if ($latest -ne [string]$r.version) { $todo += $k; Write-RbiLog "$($t.name): $($r.version) -> $latest" Dim }
+        else { Write-RbiLog "$($t.name) $latest is up to date." Dim }
+    }
+    if (-not $todo.Count) { Write-RbiLog 'Every EDX tool is up to date.' Ok; return @() }
+    $res = Install-RbiEdxSelection -Keys $todo
+    return @($res.installed)
+}
+
 # ----------------------------------------------------------------------------------------------- src/fixes.ps1
 # RBI Window Debloat Kit - Windows features, Windows Update policy and repair tools.
 
@@ -5281,6 +5306,9 @@ if (Confirm-Rbi ('Install ' + `$keys.Count + ' EDX / RBI items from github.com/E
                 if (-not $k.Count) { $global:RbiUi.StatusText.Text = 'Tick some tools first.'; return }
                 Start-RbiUiJob -Name 'EDX tools' -Script $global:RbiUi.EdxInstall -Arguments @(, $k) -OnDone $global:RbiUi.RefreshState
             } 'PrimaryButton'))
+    [void]$ui.EdxActions.Children.Add((New-RbiButton 'Update installed' {
+                Start-RbiUiJob -Name 'Updating EDX tools' -Script { [void](Update-RbiEdxTools) } -OnDone $global:RbiUi.RefreshState
+            } $null 'Checks each EDX tool this kit installed against its latest release and updates the ones that are behind.'))
     [void]$ui.EdxActions.Children.Add((New-RbiButton 'Remove selected' {
                 $k = Get-RbiUiSelected 'edx'
                 if (-not $k.Count) { return }
@@ -5701,6 +5729,7 @@ With flags:
   --install-edx-cli           install the EDX/RBI command-line tools
   --install-edx-desktop       install the EDX/RBI desktop apps
   --install-edx KEY,KEY       install these EDX items, e.g. rbi:cli,edx-quill:app
+  --update-edx                update the EDX tools this kit installed to their latest releases
   --install-foss              install the FOSS essentials apps with winget
   --install-apps-preset NAME  gaming-vr, foss-essentials or creator-dev
   --install ID,ID             install these winget IDs
@@ -5868,6 +5897,7 @@ function Invoke-RbiCli {
     if ($apps.Count) { $r = Install-RbiWingetApps -Ids $apps; $failed += $r.failed.Count }
     if ($scoop.Count) { Install-RbiScoopApps -Names $scoop }
     if ($edx.Count) { $r = Install-RbiEdxSelection -Keys $edx; $failed += $r.failed.Count }
+    if ($f['update-edx']) { [void](Update-RbiEdxTools) }
     if ($v['export-config']) {
         Export-RbiConfig -Path $v['export-config'] -Tweaks (@(Get-RbiAppliedTweakIds) + $tweaks) -Apps $apps -Edx $edx -Scoop $scoop -Theme $(if ($v['theme']) { $v['theme'] } else { 'rose' })
     }
@@ -5883,7 +5913,7 @@ function Start-RbiDebloatKit {
     if ($f['version']) { Write-Host "RBI Window Debloat Kit $script:RbiVersion"; return 0 }
 
     $actions = @('preset', 'tweaks', 'undo', 'install-edx', 'install-apps-preset', 'install', 'scoop', 'import-config', 'export-config', 'update-policy', 'feature', 'repair', 'screenshot')
-    $actionFlags = @('undo-all', 'install-edx-all', 'install-edx-cli', 'install-edx-desktop', 'install-foss', 'no-driver-updates', 'list', 'status', 'selftest')
+    $actionFlags = @('undo-all', 'install-edx-all', 'install-edx-cli', 'install-edx-desktop', 'install-foss', 'update-edx', 'no-driver-updates', 'list', 'status', 'selftest')
     $cli = [bool]$f['cli'] -or @($actions | Where-Object { $v.ContainsKey($_) }).Count -gt 0 -or @($actionFlags | Where-Object { $f[$_] }).Count -gt 0
     $gui = -not $cli -or $f['selftest'] -or $v.ContainsKey('screenshot')
 
