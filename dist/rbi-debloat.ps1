@@ -1,5 +1,5 @@
 # =====================================================================================================
-#  RBI Window Debloat Kit 1.2.0  (built from d6a5306)
+#  RBI Window Debloat Kit 1.2.0  (built from fefc8c0)
 #  Windows 10/11 debloat, privacy and gaming/VR tweaks with full undo, and installers for the
 #  EDX & RBI tools, winget apps and Scoop tools. Themed in E_DX Rose.
 #
@@ -5377,6 +5377,18 @@ function Add-RbiTweakCards {
             if ($warn) { $pills += 'careful|Warning'; $tip += "`n`nCareful: $warn" }
             if ((Get-RbiProp $t 'os') -eq '11') { $pills += 'Win 11|Info'; if (-not $win.IsWindows11) { $tip += "`n(Windows 11 only: skipped on this PC.)" } }
             if (Get-RbiProp $t 'reboot') { $pills += 'restart|Lilac' }
+            $changes = @()
+            foreach ($r in @(Get-RbiProp $t 'registry' @())) { if ($r) { $changes += ('{0}\{1} = {2}' -f ($r.path -replace ':', ''), $r.name, $r.value) } }
+            foreach ($v in @(Get-RbiProp $t 'services' @())) { if ($v) { $changes += "Service $($v.name) -> $($v.startup)" } }
+            foreach ($k in @(Get-RbiProp $t 'tasks' @())) { if ($k) { $changes += "Task off: $(($k -split '\\')[-1])" } }
+            foreach ($a in @(Get-RbiProp $t 'appx' @())) { if ($a) { $changes += "Removes $($a.name)" } }
+            $h = Get-RbiProp $t 'handler'
+            if ($h) { $changes += @{ UltimatePower = 'powercfg: Ultimate Performance plan'; Hibernation = 'powercfg -h off'; UsbSuspend = 'powercfg: USB selective suspend 0'; OneDrive = 'OneDriveSetup /uninstall'; Nagle = 'TcpAckFrequency / TCPNoDelay per adapter' }[$h] }
+            if ($changes.Count) {
+                $shown = @($changes | Select-Object -First 8)
+                $tip += "`n`nChanges:`n  " + ($shown -join "`n  ")
+                if ($changes.Count -gt 8) { $tip += "`n  ...and $($changes.Count - 8) more" }
+            }
             $pre = @($t.presets)
             if ($pre.Count) { $tip += "`n`nPresets: " + ($pre -join ', ') } else { $tip += "`n`nNot in any preset: tick it yourself." }
             [void](Add-RbiItem $card 'tweak' $t.id $t.name $tip $Tab $pills $false $c.name)
