@@ -23,6 +23,7 @@ Any action flag runs without the window; `--cli` alone does nothing but load. If
 | `--install-edx-cli` | Install the EDX & RBI command-line tools |
 | `--install-edx-desktop` | Install the EDX & RBI desktop apps |
 | `--install-edx KEY,KEY` | Install these EDX items, e.g. `rbi:cli,edx-quill:app` |
+| `--update-edx` | Update the EDX tools this kit installed to their latest releases |
 | `--install-foss` | Install the FOSS essentials apps |
 | `--install-apps-preset NAME` | `gaming-vr`, `foss-essentials` or `creator-dev` |
 | `--install ID,ID` | Install these winget IDs |

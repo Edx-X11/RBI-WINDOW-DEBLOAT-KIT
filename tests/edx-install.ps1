@@ -48,6 +48,10 @@ $g = Get-Command gromfetch -ErrorAction SilentlyContinue
 if (-not $g) { Write-Host '  x gromfetch is not on the PATH after its installer ran' -ForegroundColor Red; $fail++ }
 else { Write-Host "  ok gromfetch at $($g.Source)" -ForegroundColor Green }
 
+# a second pass with --update-edx should find nothing newer for release installs
+& $ps -NoProfile -ExecutionPolicy Bypass -File $Bundle --cli --update-edx
+if ($LASTEXITCODE) { Write-Host "  x --update-edx exited $LASTEXITCODE" -ForegroundColor Red; $fail++ } else { Write-Host '  ok --update-edx ran' -ForegroundColor Green }
+
 # removal of what the kit itself installed (the wheel)
 $sb = [scriptblock]::Create((Get-Content $Bundle -Raw).Replace('$rbiExitCode = Start-RbiDebloatKit -Arguments $args', '$rbiExitCode = 0'))
 . $sb

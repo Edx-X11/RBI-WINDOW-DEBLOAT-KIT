@@ -51,6 +51,7 @@ It asks for administrator rights itself. Other ways to start it:
 | `--undo-all` | Undo every tweak the kit applied |
 | `--install-edx-all` / `--install-edx-cli` / `--install-edx-desktop` | Install the EDX & RBI suite, its terminal tools, or its desktop apps |
 | `--install-edx KEY,KEY` | Install particular EDX items, e.g. `rbi:cli,edx-quill:app` |
+| `--update-edx` | Update the EDX tools the kit installed to their latest releases |
 | `--install-foss` | Install the FOSS essentials apps |
 | `--install-apps-preset NAME` / `--install ID,ID` | Install an app preset (`gaming-vr`, `foss-essentials`, `creator-dev`) or winget IDs |
 | `--scoop NAME,NAME` | Install Scoop tools (installs Scoop first) |

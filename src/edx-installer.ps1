@@ -424,3 +424,28 @@ function Remove-RbiEdxTool {
     Set-RbiInstalledRecord $Key $null
     Write-RbiLog "$($t.name) removed." Ok
 }
+
+function Update-RbiEdxTools {
+    # Reinstalls installed EDX tools whose latest release is newer than the installed one. Tools installed by their
+    # own installer script are run again (those scripts update in place). Returns keys updated.
+    $rec = Get-RbiInstalledRecords
+    if (-not $rec.Count) { Write-RbiLog 'No EDX tools installed by this kit yet.' Ok; return @() }
+    Write-RbiLog "Checking $($rec.Count) installed EDX item(s) for updates" Step
+    $todo = @()
+    foreach ($k in ($rec.Keys | Sort-Object)) {
+        $r = $rec[$k]
+        $id, $variant = $k -split ':', 2
+        $t = Get-RbiEdxTool $id
+        if (-not $t) { continue }
+        if ($r.method -eq 'own installer') { $todo += $k; Write-RbiLog "$($t.name): re-running its installer to update" Dim; continue }
+        $specs = @($t.assets | Where-Object { $_.variant -eq $variant -and -not (Get-RbiProp $_ 'optional') })
+        $hit = Find-RbiReleaseAsset -Repo $t.repo -Assets $specs
+        if (-not $hit) { continue }
+        $latest = [string]$hit.Release.tag_name
+        if ($latest -ne [string]$r.version) { $todo += $k; Write-RbiLog "$($t.name): $($r.version) -> $latest" Dim }
+        else { Write-RbiLog "$($t.name) $latest is up to date." Dim }
+    }
+    if (-not $todo.Count) { Write-RbiLog 'Every EDX tool is up to date.' Ok; return @() }
+    $res = Install-RbiEdxSelection -Keys $todo
+    return @($res.installed)
+}

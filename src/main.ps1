@@ -20,6 +20,7 @@ With flags:
   --install-edx-cli           install the EDX/RBI command-line tools
   --install-edx-desktop       install the EDX/RBI desktop apps
   --install-edx KEY,KEY       install these EDX items, e.g. rbi:cli,edx-quill:app
+  --update-edx                update the EDX tools this kit installed to their latest releases
   --install-foss              install the FOSS essentials apps with winget
   --install-apps-preset NAME  gaming-vr, foss-essentials or creator-dev
   --install ID,ID             install these winget IDs
@@ -187,6 +188,7 @@ function Invoke-RbiCli {
     if ($apps.Count) { $r = Install-RbiWingetApps -Ids $apps; $failed += $r.failed.Count }
     if ($scoop.Count) { Install-RbiScoopApps -Names $scoop }
     if ($edx.Count) { $r = Install-RbiEdxSelection -Keys $edx; $failed += $r.failed.Count }
+    if ($f['update-edx']) { [void](Update-RbiEdxTools) }
     if ($v['export-config']) {
         Export-RbiConfig -Path $v['export-config'] -Tweaks (@(Get-RbiAppliedTweakIds) + $tweaks) -Apps $apps -Edx $edx -Scoop $scoop -Theme $(if ($v['theme']) { $v['theme'] } else { 'rose' })
     }
@@ -202,7 +204,7 @@ function Start-RbiDebloatKit {
     if ($f['version']) { Write-Host "RBI Window Debloat Kit $script:RbiVersion"; return 0 }
 
     $actions = @('preset', 'tweaks', 'undo', 'install-edx', 'install-apps-preset', 'install', 'scoop', 'import-config', 'export-config', 'update-policy', 'feature', 'repair', 'screenshot')
-    $actionFlags = @('undo-all', 'install-edx-all', 'install-edx-cli', 'install-edx-desktop', 'install-foss', 'no-driver-updates', 'list', 'status', 'selftest')
+    $actionFlags = @('undo-all', 'install-edx-all', 'install-edx-cli', 'install-edx-desktop', 'install-foss', 'update-edx', 'no-driver-updates', 'list', 'status', 'selftest')
     $cli = [bool]$f['cli'] -or @($actions | Where-Object { $v.ContainsKey($_) }).Count -gt 0 -or @($actionFlags | Where-Object { $f[$_] }).Count -gt 0
     $gui = -not $cli -or $f['selftest'] -or $v.ContainsKey('screenshot')
 

@@ -392,6 +392,9 @@ if (Confirm-Rbi ('Install ' + `$keys.Count + ' EDX / RBI items from github.com/E
                 if (-not $k.Count) { $global:RbiUi.StatusText.Text = 'Tick some tools first.'; return }
                 Start-RbiUiJob -Name 'EDX tools' -Script $global:RbiUi.EdxInstall -Arguments @(, $k) -OnDone $global:RbiUi.RefreshState
             } 'PrimaryButton'))
+    [void]$ui.EdxActions.Children.Add((New-RbiButton 'Update installed' {
+                Start-RbiUiJob -Name 'Updating EDX tools' -Script { [void](Update-RbiEdxTools) } -OnDone $global:RbiUi.RefreshState
+            } $null 'Checks each EDX tool this kit installed against its latest release and updates the ones that are behind.'))
     [void]$ui.EdxActions.Children.Add((New-RbiButton 'Remove selected' {
                 $k = Get-RbiUiSelected 'edx'
                 if (-not $k.Count) { return }
