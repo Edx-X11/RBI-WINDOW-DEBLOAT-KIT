@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- **Reset by Windows:** tweaks you applied whose settings Windows later put back (often after a feature update) are marked, and **Re-apply reset** (or `--reapply`) sets them again. `--status` lists them too.
+- **Update installed** on the EDX tab (or `--update-edx`) updates each EDX tool the kit installed to its latest release, leaving up-to-date ones alone.
+- Tweak tooltips now list exactly what each tweak changes: registry values, services, scheduled tasks and apps.
+- 16 Pester unit tests (argument parsing, versions, registry paths, presets, profiles, dry run) and strict catalog checks run on every push.
+
 ## 1.2.0
 
 - The Apps tab marks apps that are already installed (read from winget when the window opens, and again after installs).

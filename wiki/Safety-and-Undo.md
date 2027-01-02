@@ -23,6 +23,10 @@ Applying a tweak again keeps the *first* backup, so undo always returns to how t
 
 A GitHub Actions test applies every registry and service tweak for real on a fresh Windows runner, checks each value, runs **Undo all**, and checks that every value and service is exactly as it was. The build fails if anything differs.
 
+## After big Windows updates
+
+Feature updates sometimes put settings back. Tweaks the kit applied whose values no longer match are marked **reset by Windows**; **Re-apply reset** (or `--reapply`) sets them again, keeping the original backup so undo still returns to how the PC first was.
+
 ## What it won't touch
 
 These services are on a protected list: the kit never sets them to Manual or Disabled, whatever a tweak or an imported profile asks:

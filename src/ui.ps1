@@ -317,6 +317,7 @@ function Update-RbiUiState {
         if ($i.Kind -eq 'tweak') {
             switch ($status[$i.Key]) {
                 'applied' { $mark = 'applied' }
+                'drifted' { $mark = 'reset by Windows'; $brush = 'Warning' }
                 'active'  { $mark = 'already on'; $brush = 'Info' }
                 'partial' { $mark = 'partly on'; $brush = 'Faint' }
             }
@@ -510,6 +511,12 @@ function Add-RbiTweakActions {
                 $rp = [bool]$global:RbiUi.RestoreBox.IsChecked
                 Start-RbiUiJob -Name "Applying $($ids.Count) tweak(s)" -Script { param($ids, $rp) [void](Invoke-RbiTweaks -Ids $ids -NoRestorePoint:(-not $rp)) } -Arguments @($ids, $rp) -OnDone $global:RbiUi.RefreshState
             } 'PrimaryButton' 'Applies every ticked tweak on the Debloat and Gaming tabs. Originals are backed up first.'))
+    [void]$Panel.Children.Add((New-RbiButton 'Re-apply reset' {
+                $ids = Get-RbiDriftedTweakIds
+                if (-not $ids.Count) { $global:RbiUi.StatusText.Text = 'Nothing to re-apply: every applied tweak is still in place.'; return }
+                if (-not (Confirm-Rbi "Windows reset $($ids.Count) tweak(s) you applied. Apply them again?")) { return }
+                Start-RbiUiJob -Name 'Re-applying reset tweaks' -Script { param($ids) [void](Invoke-RbiTweaks -Ids $ids -NoRestorePoint) } -Arguments @(, $ids) -OnDone $global:RbiUi.RefreshState
+            } $null 'Big Windows updates sometimes put settings back. This applies again any tweak marked "reset by Windows".'))
     [void]$Panel.Children.Add((New-RbiButton 'Undo selected' {
                 $ids = Get-RbiUiSelected 'tweak'
                 if (-not $ids.Count) { return }

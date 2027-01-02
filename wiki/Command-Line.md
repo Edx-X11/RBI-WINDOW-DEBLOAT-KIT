@@ -39,6 +39,7 @@ Any action flag runs without the window; `--cli` alone does nothing but load. If
 | `--dry-run` | Log what would change, change nothing |
 | `--theme rose\|dawn` | Window theme |
 | `--list` | List every tweak, app and EDX item |
+| `--reapply` | Apply again any tweaks Windows has reset since the kit applied them |
 | `--status` | Show which tweaks this kit applied, which are already in effect, and which are off |
 | `--selftest` | Build the window without showing it, then exit |
 | `--version`, `--help` | |

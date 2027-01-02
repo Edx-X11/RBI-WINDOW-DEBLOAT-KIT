@@ -36,6 +36,7 @@ With flags:
   --dry-run                   log what would change, change nothing
   --theme rose|dawn           window theme
   --list                      list every tweak, app and EDX item
+  --reapply                   apply again any tweaks Windows has reset since the kit applied them
   --status                    show which tweaks are applied by the kit, already in effect, or off
   --selftest                  build the window without showing it, then exit
   --screenshot DIR            save PNG screenshots of the window in both themes to DIR
@@ -177,6 +178,11 @@ function Invoke-RbiCli {
 
     if ($f['undo-all']) { $r = Undo-RbiAllTweaks -NoRestorePoint:$noRp; $failed += $r.failed }
     if ($undo.Count) { $r = Invoke-RbiTweaks -Ids $undo -Undo -NoRestorePoint; $failed += $r.failed }
+    if ($f['reapply']) {
+        $drift = Get-RbiDriftedTweakIds
+        if ($drift.Count) { Write-RbiLog "Windows reset $($drift.Count) tweak(s): $($drift -join ', ')" Warn; $tweaks += $drift }
+        else { Write-RbiLog 'No applied tweaks have been reset.' Ok }
+    }
     if ($tweaks.Count) { $r = Invoke-RbiTweaks -Ids $tweaks -NoRestorePoint:$noRp; $failed += $r.failed }
     if ($v['update-policy'] -or $f['no-driver-updates']) {
         $mode = if ($v['update-policy']) { $v['update-policy'].ToLowerInvariant() } else { 'default' }
@@ -204,7 +210,7 @@ function Start-RbiDebloatKit {
     if ($f['version']) { Write-Host "RBI Window Debloat Kit $script:RbiVersion"; return 0 }
 
     $actions = @('preset', 'tweaks', 'undo', 'install-edx', 'install-apps-preset', 'install', 'scoop', 'import-config', 'export-config', 'update-policy', 'feature', 'repair', 'screenshot')
-    $actionFlags = @('undo-all', 'install-edx-all', 'install-edx-cli', 'install-edx-desktop', 'install-foss', 'update-edx', 'no-driver-updates', 'list', 'status', 'selftest')
+    $actionFlags = @('undo-all', 'install-edx-all', 'install-edx-cli', 'install-edx-desktop', 'install-foss', 'update-edx', 'reapply', 'no-driver-updates', 'list', 'status', 'selftest')
     $cli = [bool]$f['cli'] -or @($actions | Where-Object { $v.ContainsKey($_) }).Count -gt 0 -or @($actionFlags | Where-Object { $f[$_] }).Count -gt 0
     $gui = -not $cli -or $f['selftest'] -or $v.ContainsKey('screenshot')
 

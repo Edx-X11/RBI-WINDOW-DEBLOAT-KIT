@@ -61,6 +61,7 @@ It asks for administrator rights itself. Other ways to start it:
 | `--repair sfc,dism,network,dns,wureset,store,temp` | Run repairs |
 | `--no-restore-point`, `--no-explorer-restart` | Skip the restore point / the Explorer restart |
 | `--dry-run` | Log what would change, change nothing |
+| `--reapply` | Apply again any tweaks Windows reset (for example after a feature update) |
 | `--status` | Which tweaks are applied by the kit, already on, or off |
 | `--list`, `--help`, `--version` | |
 

@@ -60,6 +60,15 @@ foreach ($t in $tweaks) {
 if (-not (Test-Path "$env:LOCALAPPDATA\RBI-Debloat-Kit\backups\state.json")) { Write-Host '  x no backups\state.json' -ForegroundColor Red; $fail++ }
 if (-not @(Get-ChildItem "$env:LOCALAPPDATA\RBI-Debloat-Kit\backups" -Recurse -Filter *.reg).Count) { Write-Host '  x no .reg exports' -ForegroundColor Red; $fail++ }
 
+# simulate a Windows update putting one value back, then check --status notices and --reapply fixes it
+$k = [Microsoft.Win32.RegistryKey]::OpenBaseKey('CurrentUser', 'Registry64').OpenSubKey('Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo', $true)
+$k.SetValue('Enabled', 1, 'DWord'); $k.Close()
+$st = & $ps -NoProfile -ExecutionPolicy Bypass -File $Bundle --status | Out-String
+if ($st -notmatch 'drifted\s+advertising-id') { Write-Host "  x --status did not flag advertising-id as reset" -ForegroundColor Red; $fail++ }
+& $ps -NoProfile -ExecutionPolicy Bypass -File $Bundle --cli --reapply --no-restore-point --no-explorer-restart
+if ((Read-Value 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' 'Enabled').Value -ne 0) { Write-Host '  x --reapply did not set advertising-id again' -ForegroundColor Red; $fail++ }
+else { Write-Host '  ok reset detected and re-applied' -ForegroundColor Green }
+
 & $ps -NoProfile -ExecutionPolicy Bypass -File $Bundle --cli --undo-all --no-restore-point --no-explorer-restart
 if ($LASTEXITCODE) { throw "undo exited with $LASTEXITCODE" }
 

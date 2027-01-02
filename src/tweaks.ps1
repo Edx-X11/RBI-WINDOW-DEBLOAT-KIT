@@ -414,7 +414,7 @@ function Get-RbiTweakStatus {
     # by policy or by another tool); 'partial' = some of them; 'off' = none; 'unknown' = nothing simple to check
     # (handlers, Appx, OneDrive). Reads only the registry and service start types.
     param([Parameter(Mandatory)]$Tweak, [string[]]$Applied = @())
-    if ($Applied -contains $Tweak.id) { return 'applied' }
+    $isApplied = $Applied -contains $Tweak.id
     $checks = 0; $hits = 0
     foreach ($r in @(Get-RbiProp $Tweak 'registry' @())) {
         if (-not $r) { continue }
@@ -432,6 +432,11 @@ function Get-RbiTweakStatus {
         if ($null -eq $cur) { continue }
         $checks++
         if ($cur -eq $s.startup -or ($s.startup -eq 'Automatic' -and $cur -eq 'AutomaticDelayed')) { $hits++ }
+    }
+    if ($isApplied) {
+        # applied by the kit, but something (usually a Windows feature update) put values back
+        if ($checks -gt 0 -and $hits -lt $checks) { return 'drifted' }
+        return 'applied'
     }
     if ($checks -eq 0) { return 'unknown' }
     if ($hits -eq $checks) { return 'active' }
@@ -453,11 +458,18 @@ function Show-RbiStatus {
         Write-Host "`n$($c.name)" -ForegroundColor Magenta
         foreach ($t in @($data.tweaks | Where-Object { $_.category -eq $c.id })) {
             $s = $map[$t.id]
-            $color = switch ($s) { 'applied' { 'Green' } 'active' { 'Cyan' } 'partial' { 'Yellow' } 'off' { 'DarkGray' } default { 'DarkGray' } }
+            $color = switch ($s) { 'applied' { 'Green' } 'drifted' { 'Red' } 'active' { 'Cyan' } 'partial' { 'Yellow' } 'off' { 'DarkGray' } default { 'DarkGray' } }
             Write-Host ('  {0,-9} {1,-26} {2}' -f $s, $t.id, $t.name) -ForegroundColor $color
         }
     }
-    $n = @($map.Values | Where-Object { $_ -eq 'applied' }).Count
+    $d = @($map.Keys | Where-Object { $map[$_] -eq 'drifted' })
+    if ($d.Count) { Write-Host "`n$($d.Count) applied tweak(s) were reset by Windows: $($d -join ', '). Run with --reapply to set them again." -ForegroundColor Yellow }
+    $n = @($map.Values | Where-Object { $_ -eq 'applied' -or $_ -eq 'drifted' }).Count
     $a = @($map.Values | Where-Object { $_ -eq 'active' }).Count
     Write-Host "`n$n applied by this kit (undo available), $a already in effect, $($map.Count - $n - $a) not set or not checkable.`n"
+}
+
+function Get-RbiDriftedTweakIds {
+    $map = Get-RbiTweakStatusMap
+    return @($map.Keys | Where-Object { $map[$_] -eq 'drifted' })
 }
